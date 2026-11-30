@@ -2373,13 +2373,18 @@ function nextStaff(it) {
 
 /* ---- Session stories: the circle at the foot of the Next Up band ----
    What the group says about this one session, as speech bubbles that pop up
-   over the card one after another and go again (STORY_MS each). The ones you
-   have not seen play by themselves when Home opens; a tap on the circle plays
-   them all again. The "+" on the circle opens a small box on the card to add
-   one. Any member can; each shows for 24 hours (the Worker's rule,
-   routes/comments.js). They are the comments table under a
-   "slot:<id>:<date>" target, so there is no second store to keep in step. */
+   over the card one after another (STORY_MS each). They start a moment after
+   Home opens (STORY_START) and keep going round, all of them, for as long as
+   the card is on the screen — scrolled away or the app in the background,
+   they wait, and carry on when it is back. The first round starts at the
+   first one you have not seen. A tap on the circle starts again from the
+   top; the "+" on it opens a small box on the card to add one. Any member
+   can; each shows for 24 hours (the Worker's rule, routes/comments.js). They
+   are the comments table under a "slot:<id>:<date>" target, so there is no
+   second store to keep in step. */
 const STORY_MS = 3500;
+const STORY_GAP = 600;
+const STORY_START = 2500;
 const storySeenKey = (target) => "werun.story." + target;
 const storySeen = (target) => {
   try { return localStorage.getItem(storySeenKey(target)) || ""; } catch (e) { return ""; }
@@ -2391,8 +2396,9 @@ function storyRing(target) {
   const ring = el("button", { class: "story-ring", type: "button", "aria-label": t("aStories") }, face, label);
   const plus = el("button", { class: "story-plus", type: "button", "aria-label": t("aStoryAdd") }, "+");
   const wrap = el("div", { class: "story-wrap" }, ring, plus);
+  const born = Date.now();
   let rows = [];
-  let playing = null;
+  let player = null;
 
   const draw = (list) => {
     rows = list || [];
@@ -2407,39 +2413,47 @@ function storyRing(target) {
     wrap.classList.toggle("fresh", !!last && last.at > storySeen(target));
   };
 
-  // One bubble at a time, from `from` on; a new play stops the one before.
-  const play = (from) => {
-    if (playing) playing.stop();
+  // One player per card, reading `rows` as it stands, so a story posted or
+  // taken down joins or leaves the round without starting it again.
+  const playFrom = (n) => {
     const card = wrap.closest(".next-card");
     if (!card || !rows.length) return;
-    playing = storyBubbles(card, target, rows.slice(from), (list) => draw(list || rows));
+    if (!player) player = storyLoop(card, target, () => rows, (list) => draw(list || rows));
+    player.from(n);
   };
 
-  ring.addEventListener("click", () => (rows.length ? play(0) : storyCompose(wrap, target, afterPost)));
+  ring.addEventListener("click", () => (rows.length ? playFrom(0) : storyCompose(wrap, target, afterPost)));
   plus.addEventListener("click", () => storyCompose(wrap, target, afterPost));
   function afterPost(list) {
     draw(list);
-    play(rows.length - 1); // just the one you posted
+    playFrom(rows.length - 1); // the one you posted first, then round again
   }
 
   draw([]);
   API.post("/api/comments", { action: "list", target: target })
     .then((d) => {
       draw(d.comments);
-      // New since you last looked: play those by themselves, once the card
-      // is on the page and has finished coming in.
-      const seen = storySeen(target);
-      const first = rows.findIndex((s) => s.at > seen);
-      if (first >= 0) setTimeout(() => { if (wrap.isConnected) play(first); }, 900);
+      if (!rows.length) return;
+      // STORY_START from when the card was drawn, not from when the list came
+      // back, so a slow answer does not add its wait on top.
+      setTimeout(() => {
+        if (!wrap.isConnected || player) return;
+        const first = rows.findIndex((s) => s.at > storySeen(target));
+        playFrom(first >= 0 ? first : 0);
+      }, Math.max(0, STORY_START - (Date.now() - born)));
     })
     .catch(() => {}); // no signal, or no table yet: the circle still lets you add one
   return wrap;
 }
 
 /* The bubbles themselves: a layer over the card's picture, each story a
-   speech bubble with its tail towards the circle. A tap on one moves on;
-   your own (or any, for an admin) carries a Delete. */
-function storyBubbles(card, target, list, redraw) {
+   speech bubble with its tail towards the circle, round and round. Only
+   while the card is at least partly on the screen and the app is in front:
+   an IntersectionObserver and visibilitychange hold it, and both are let go
+   once the card has gone from the page (Home redrawn, or another screen). A
+   tap on a bubble moves on; your own (or any, for a coach or an admin)
+   carries a Delete. */
+function storyLoop(card, target, getRows, redraw) {
   const stage = card.querySelector(".next-stage");
   let layer = stage.querySelector(".story-layer");
   if (!layer) {
@@ -2448,29 +2462,53 @@ function storyBubbles(card, target, list, redraw) {
   }
   let i = 0;
   let timer = null;
-  let done = false;
+  let started = false;
+  let onScreen = true;
 
-  const markSeen = (s) => {
-    try {
-      if (s.at > storySeen(target)) localStorage.setItem(storySeenKey(target), s.at);
-    } catch (e) {}
-  };
-  const stop = () => {
-    done = true;
+  const live = () => started && onScreen && !document.hidden;
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; onScreen ? resume() : hold(); }, { threshold: 0.3 })
+    : null;
+  if (io) io.observe(card);
+  const onVis = () => (document.hidden ? hold() : resume());
+  document.addEventListener("visibilitychange", onVis);
+  const alive = () => {
+    if (card.isConnected) return true;
     clearTimeout(timer);
-    layer.textContent = "";
-    redraw(null);
+    if (io) io.disconnect();
+    document.removeEventListener("visibilitychange", onVis);
+    return false;
   };
-  const next = () => {
-    clearTimeout(timer);
+
+  const clear = (now) => {
     const old = layer.firstChild;
-    if (old) {
-      old.classList.add("out");
-      setTimeout(() => old.remove(), 250);
-    }
-    if (done || !card.isConnected) return;
-    if (i >= list.length) { done = true; return redraw(null); }
-    const s = list[i++];
+    if (!old) return;
+    if (now) { layer.textContent = ""; return; }
+    old.classList.add("out");
+    setTimeout(() => old.remove(), 250);
+  };
+  function hold() {
+    clearTimeout(timer);
+    timer = null;
+    clear();
+  }
+  function resume() {
+    if (!alive() || !live() || timer) return;
+    timer = setTimeout(show, 300);
+  }
+  const after = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(show, ms);
+  };
+
+  function show() {
+    timer = null;
+    if (!alive() || !live()) return;
+    const rows = getRows();
+    if (!rows.length) return clear();
+    if (i >= rows.length) i = 0;
+    const s = rows[i++];
+    clear(true);
     const bubble = el(
       "div",
       { class: "story-bubble", role: "status" },
@@ -2481,23 +2519,44 @@ function storyBubbles(card, target, list, redraw) {
       bubble.append(el("button", { class: "story-del", type: "button", onclick: (e) => {
         e.stopPropagation();
         clearTimeout(timer);
-        if (!confirm(t("aCommentDelQ"))) { timer = setTimeout(next, 1500); return; }
+        timer = null;
+        if (!confirm(t("aCommentDelQ"))) return after(1500);
         API.post("/api/comments", { action: "delete", id: s.id })
-          .then((d) => { bubble.remove(); redraw(d.comments || []); next(); })
-          .catch((err) => { toast(errorText(err)); next(); });
+          .then((d) => {
+            i = Math.max(0, i - 1); // the ones after it have moved up one
+            clear();
+            redraw(d.comments || []);
+            after(STORY_GAP);
+          })
+          .catch((err) => { toast(errorText(err)); after(STORY_GAP); });
       } }, t("aCommentDel")));
     }
-    bubble.addEventListener("click", next);
+    bubble.addEventListener("click", () => { clear(); after(250); });
     // Sat just above whatever is lowest on the card — the buttons, or the
     // box for writing one when that is open — rather than over either.
     const foot = storyFoot(stage);
     if (foot) layer.style.bottom = Math.round(stage.getBoundingClientRect().bottom - foot.getBoundingClientRect().top + 10) + "px";
     layer.append(bubble);
-    markSeen(s);
-    timer = setTimeout(next, STORY_MS);
+    if (s.at > storySeen(target)) {
+      try { localStorage.setItem(storySeenKey(target), s.at); } catch (e) {}
+      redraw(null); // the ring goes quiet once the newest has been shown
+    }
+    timer = setTimeout(() => {
+      clear();
+      timer = setTimeout(show, STORY_GAP);
+    }, STORY_MS);
+  }
+
+  return {
+    from(n) {
+      i = Math.max(0, n);
+      started = true;
+      clearTimeout(timer);
+      timer = null;
+      clear(true);
+      resume();
+    },
   };
-  next();
-  return { stop: stop };
 }
 
 /* The lowest thing on the card that a bubble must not cover: the box for
