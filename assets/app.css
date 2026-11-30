@@ -986,7 +986,7 @@ a.next-pill:hover{background:var(--brand-deep)}
 .story-wrap.has .story-face{border:0;padding:3px;opacity:1;background:rgba(255,255,255,.45)}
 .story-wrap.fresh .story-face{background:conic-gradient(from 210deg,#F6D33C,var(--brand),#ff5fa2,#F6D33C)}
 .next-card.morning .story-wrap.has:not(.fresh) .story-face{background:rgba(20,18,28,.16)}
-.story-face .avatar{width:100%;height:100%;box-shadow:0 0 0 2.5px var(--nx-band)}
+.story-face .avatar{width:100%;height:100%;box-shadow:0 0 0 2.5px var(--nx-band);animation:storyFace .4s cubic-bezier(.2,1.4,.4,1) backwards}
 .story-empty{font-size:26px;font-weight:300;line-height:1}
 .story-n{position:absolute;top:-4px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;
   border-radius:99px;background:var(--brand);color:#fff;font-family:inherit;font-size:11px;font-weight:800;
@@ -1030,7 +1030,7 @@ a.next-pill:hover{background:var(--brand-deep)}
 @keyframes storyPop{from{opacity:0;transform:translateY(18px) scale(.85)}}
 @keyframes storyOut{to{opacity:0;transform:translateY(-22px) scale(.92)}}
 @keyframes storyFace{from{opacity:0;transform:scale(.3) rotate(-25deg)}}
-@media (prefers-reduced-motion:reduce){.story-bubble,.story-bubble.out,.story-bubble .avatar{animation:none}.story-bubble.out{display:none}}
+@media (prefers-reduced-motion:reduce){.story-bubble,.story-bubble.out,.story-bubble .avatar,.story-face .avatar{animation:none}.story-bubble.out{display:none}}
 
 /* Writing one: a line on the card, just above its buttons. */
 .story-add{display:flex;gap:6px;align-items:center;padding:5px;border-radius:99px;background:var(--nx-glass);

@@ -2454,13 +2454,15 @@ function storyRing(target) {
   const born = Date.now();
   let rows = [];
   let player = null;
+  let showing = null; // the story in the bubble now, whose face the circle wears
 
   const draw = (list) => {
     rows = list || [];
     const last = rows[rows.length - 1];
+    const who = (showing && rows.find((r) => r.id === showing.id)) || last;
     face.textContent = "";
     if (last) {
-      face.append(avatarNode(last.avatar, last.name, "sm"));
+      face.append(avatarNode(who.avatar, who.name, "sm"));
       if (rows.length > 1) face.append(el("span", { class: "story-n num" }, String(rows.length)));
     } else face.append(el("span", { class: "story-empty", "aria-hidden": "true" }, "+"));
     label.textContent = last ? t("aStories") : t("aStoryAdd");
@@ -2470,14 +2472,17 @@ function storyRing(target) {
 
   // One player per card, reading `rows` as it stands, so a story posted or
   // taken down joins or leaves the round without starting it again.
-  const playFrom = (n) => {
+  const play = () => {
     const card = wrap.closest(".next-card");
-    if (!card || !rows.length) return;
-    if (!player) player = storyLoop(card, target, () => rows, (list) => draw(list || rows));
-    player.from(n);
+    if (!card || !rows.length) return null;
+    if (!player) player = storyLoop(card, target, () => rows, (list) => draw(list || rows), (s) => { showing = s; draw(rows); });
+    return player;
   };
+  const playFrom = (n) => { const p = play(); if (p) p.from(n); };
 
-  ring.addEventListener("click", () => (rows.length ? playFrom(0) : storyCompose(wrap, target, afterPost)));
+  // Each tap on the circle is one story: the first, then the next, round to
+  // the first again after the last.
+  ring.addEventListener("click", () => (rows.length ? play() && player.step() : storyCompose(wrap, target, afterPost)));
   plus.addEventListener("click", () => storyCompose(wrap, target, afterPost));
   function afterPost(list) {
     draw(list);
@@ -2505,10 +2510,12 @@ function storyRing(target) {
    while the card is at least partly on the screen and the app is in front:
    an IntersectionObserver and visibilitychange hold it, and both are let go
    once the card has gone from the page (Home redrawn, or another screen). A
-   tap on a bubble moves on to the next, round to the first after the last;
-   your own (or any, for a coach or an admin)
+   tap on a bubble or on the circle (step) shows the next one, round to the
+   first after the last, and only that one: the round stops for the reader
+   who has taken it over. `onShow` is told whose story is up (null once the
+   bubble has gone), so the circle can wear that face. Your own (or any, for a coach or an admin)
    carries a Delete. */
-function storyLoop(card, target, getRows, redraw) {
+function storyLoop(card, target, getRows, redraw, onShow) {
   const stage = card.querySelector(".next-stage");
   let layer = stage.querySelector(".story-layer");
   if (!layer) {
@@ -2518,6 +2525,7 @@ function storyLoop(card, target, getRows, redraw) {
   let i = 0;
   let timer = null;
   let started = false; // a pass is under way, and has not reached the end
+  let manual = false; // the reader is tapping through: one at a time
   let onScreen = true;
 
   const live = () => started && onScreen && !document.hidden;
@@ -2538,6 +2546,7 @@ function storyLoop(card, target, getRows, redraw) {
   // Every bubble still showing slides away; the next one, if any, is
   // already on its way in over the same spot (the layer is one grid cell).
   const clear = (now) => {
+    onShow(null);
     if (now) { layer.textContent = ""; return; }
     for (const old of layer.querySelectorAll(".story-bubble:not(.out)")) {
       old.classList.add("out");
@@ -2590,30 +2599,37 @@ function storyLoop(card, target, getRows, redraw) {
     // A tap is the next one now, round to the first after the last, and
     // carries the pass on from there; with only one there is nothing to
     // change to, so it just goes.
-    bubble.addEventListener("click", () => {
-      const n = getRows().length;
-      if (n < 2) { started = false; clearTimeout(timer); timer = null; return clear(); }
-      i %= n;
-      started = true;
-      clearTimeout(timer);
-      show();
-    });
+    bubble.addEventListener("click", step);
     // Sat just above whatever is lowest on the card — the buttons, or the
     // box for writing one when that is open — rather than over either.
     const foot = storyFoot(stage);
     if (foot) layer.style.bottom = Math.round(stage.getBoundingClientRect().bottom - foot.getBoundingClientRect().top + 10) + "px";
     layer.append(bubble);
+    onShow(s);
     if (s.at > storySeen(target)) {
       try { localStorage.setItem(storySeenKey(target), s.at); } catch (e) {}
       redraw(null); // the ring goes quiet once the newest has been shown
     }
-    timer = setTimeout(show, STORY_MS);
+    // Tapped to, it stays a little longer: the reader is reading at their own pace.
+    timer = manual ? setTimeout(() => { timer = null; started = false; clear(); }, STORY_MS + 1500) : setTimeout(show, STORY_MS);
+  }
+
+  function step() {
+    const n = getRows().length;
+    if (!n) return;
+    i %= n;
+    started = true;
+    manual = true;
+    clearTimeout(timer);
+    show();
   }
 
   return {
+    step,
     from(n) {
       i = Math.max(0, n);
       started = true;
+      manual = false;
       clearTimeout(timer);
       timer = null;
       clear(true);
