@@ -1288,6 +1288,9 @@ SCREENS.home = function (args, user) {
       lightCoachCode(cols, data.days);
       startCountdowns();
       warmSteps(week.ahead.slice(0, 2));
+      // Not before the opening splash has gone (2s, app.css .splash), which
+      // it would otherwise sit on top of.
+      setTimeout(() => { if (cols.isConnected) installNudge(); }, Math.max(1500, 3000 - performance.now()));
     })
     .catch((e) => {
       box.textContent = "";
@@ -1296,6 +1299,60 @@ SCREENS.home = function (args, user) {
 
   return cols;
 };
+
+/* Asking a phone that has the app only as a browser tab to put it on the
+   Home Screen: the two taps it takes, for iPhone or Android. Not once it is
+   installed, not on a computer, and at most once a week — any way the sheet
+   is closed counts as "not now" (its own Close is the way out). Chrome on Android offers its own install
+   dialog through beforeinstallprompt, kept here so "Install now" can open it
+   in place of the two steps. */
+const INSTALL_KEY = "werun.installNudge";
+const INSTALL_EVERY = 7 * 864e5;
+let installAsk = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installAsk = e; });
+window.addEventListener("appinstalled", () => { installAsk = null; closeMe(); });
+
+// Drawn as the phone draws them — Safari's Share (an open box with the arrow
+// out of it) and the share sheet's Add to Home Screen (a plus in a rounded
+// square) — thin lines in the page's own ink, so the step looks like the
+// button it is pointing at.
+const INSTALL_ICONS = {
+  share: '<path d="M12 3.5v11M8.5 7 12 3.5 15.5 7"/><path d="M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/>',
+  add: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+  menu: '<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+};
+const installIcon = (name) => {
+  const s = el("span", { class: "inst-ico", "aria-hidden": "true" });
+  s.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + INSTALL_ICONS[name] + "</svg>";
+  return s;
+};
+
+function installNudge() {
+  if (window.navigator.standalone || matchMedia("(display-mode: standalone)").matches) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios && !/Android/.test(ua)) return;
+  if (meSheet) return; // something else is already open
+  try {
+    if (Date.now() - Number(localStorage.getItem(INSTALL_KEY) || 0) < INSTALL_EVERY) return;
+    localStorage.setItem(INSTALL_KEY, String(Date.now()));
+  } catch (e) { return; } // nowhere to remember it: better never than every visit
+  const steps = ios ? [["aInstIos1", "share"], ["aInstIos2", "add"]] : [["aInstAnd1", "menu"], ["aInstAnd2", "add"]];
+  const ask = installAsk;
+  openSheet(t("aInstTitle"), el(
+    "div",
+    { class: "inst stack" },
+    // The same picture the iPhone puts on the Home Screen (apple-touch-icon in
+    // app.html), on the white tile it gets there, in either theme.
+    el("img", { class: "inst-app", src: "/assets/logo.png", alt: "", width: 72, height: 72 }),
+    el("h2", {}, t("aInstTitle")),
+    el("p", { class: "muted" }, t("aInstWhy")),
+    ask
+      ? el("button", { class: "btn primary lg block", type: "button", onclick: () => { ask.prompt(); installAsk = null; closeMe(); } }, t("aInstNow"))
+      : el("ol", { class: "inst-steps" }, ...steps.map(([key, icon], n) =>
+          el("li", { style: "--d:" + (n * 0.12 + 0.15) + "s" }, el("b", { class: "inst-n num" }, String(n + 1)), el("span", {}, t(key)), installIcon(icon))))
+  ));
+}
 
 /* The steps for the next two sessions, asked for now so sw.js has them on the
    phone when the track has no signal. Only ones not already there: Home is
@@ -2381,9 +2438,8 @@ function nextStaff(it) {
    can; each shows for 24 hours (the Worker's rule, routes/comments.js). They
    are the comments table under a "slot:<id>:<date>" target, so there is no
    second store to keep in step. */
-const STORY_MS = 3500;
-const STORY_GAP = 600;
-const STORY_START = 2500;
+const STORY_MS = 2600;
+const STORY_START = 1500;
 const storySeenKey = (target) => "werun.story." + target;
 const storySeen = (target) => {
   try { return localStorage.getItem(storySeenKey(target)) || ""; } catch (e) { return ""; }
@@ -2445,11 +2501,12 @@ function storyRing(target) {
 
 /* The bubbles themselves: a layer over the card's picture, each story a
    speech bubble with its tail towards the circle, from `from(n)` to the
-   last, once. Only
+   last, once, each sliding in as the one before slides away. Only
    while the card is at least partly on the screen and the app is in front:
    an IntersectionObserver and visibilitychange hold it, and both are let go
    once the card has gone from the page (Home redrawn, or another screen). A
-   tap on a bubble moves on; your own (or any, for a coach or an admin)
+   tap on a bubble moves on to the next, round to the first after the last;
+   your own (or any, for a coach or an admin)
    carries a Delete. */
 function storyLoop(card, target, getRows, redraw) {
   const stage = card.querySelector(".next-stage");
@@ -2478,12 +2535,14 @@ function storyLoop(card, target, getRows, redraw) {
     return false;
   };
 
+  // Every bubble still showing slides away; the next one, if any, is
+  // already on its way in over the same spot (the layer is one grid cell).
   const clear = (now) => {
-    const old = layer.firstChild;
-    if (!old) return;
     if (now) { layer.textContent = ""; return; }
-    old.classList.add("out");
-    setTimeout(() => old.remove(), 250);
+    for (const old of layer.querySelectorAll(".story-bubble:not(.out)")) {
+      old.classList.add("out");
+      setTimeout(() => old.remove(), 300);
+    }
   };
   function hold() {
     clearTimeout(timer);
@@ -2505,7 +2564,7 @@ function storyLoop(card, target, getRows, redraw) {
     const rows = getRows();
     if (i >= rows.length) { started = false; return clear(); } // the end of the pass
     const s = rows[i++];
-    clear(true);
+    clear();
     const bubble = el(
       "div",
       { class: "story-bubble", role: "status" },
@@ -2517,18 +2576,28 @@ function storyLoop(card, target, getRows, redraw) {
         e.stopPropagation();
         clearTimeout(timer);
         timer = null;
-        if (!confirm(t("aCommentDelQ"))) return after(1500);
+        if (!confirm(t("aCommentDelQ"))) return after(1200);
         API.post("/api/comments", { action: "delete", id: s.id })
           .then((d) => {
             i = Math.max(0, i - 1); // the ones after it have moved up one
             clear();
             redraw(d.comments || []);
-            after(STORY_GAP);
+            after(300);
           })
-          .catch((err) => { toast(errorText(err)); after(STORY_GAP); });
+          .catch((err) => { toast(errorText(err)); after(300); });
       } }, t("aCommentDel")));
     }
-    bubble.addEventListener("click", () => { clear(); after(250); });
+    // A tap is the next one now, round to the first after the last, and
+    // carries the pass on from there; with only one there is nothing to
+    // change to, so it just goes.
+    bubble.addEventListener("click", () => {
+      const n = getRows().length;
+      if (n < 2) { started = false; clearTimeout(timer); timer = null; return clear(); }
+      i %= n;
+      started = true;
+      clearTimeout(timer);
+      show();
+    });
     // Sat just above whatever is lowest on the card — the buttons, or the
     // box for writing one when that is open — rather than over either.
     const foot = storyFoot(stage);
@@ -2538,10 +2607,7 @@ function storyLoop(card, target, getRows, redraw) {
       try { localStorage.setItem(storySeenKey(target), s.at); } catch (e) {}
       redraw(null); // the ring goes quiet once the newest has been shown
     }
-    timer = setTimeout(() => {
-      clear();
-      timer = setTimeout(show, STORY_GAP);
-    }, STORY_MS);
+    timer = setTimeout(show, STORY_MS);
   }
 
   return {

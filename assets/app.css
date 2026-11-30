@@ -1008,26 +1008,29 @@ a.next-pill:hover{background:var(--brand-deep)}
 
 /* The bubbles: over the picture, low on the band's side, just above the
    card's buttons, one at a time — a speech bubble with its tail towards the
-   circle. In with a pop, out with a fade. */
-.story-layer{position:absolute;inset-inline:10px;bottom:68px;z-index:2;display:grid;justify-items:start;pointer-events:none}
+   circle. The next slides up into the spot as the last slides up and away
+   (both sit in the one grid cell), its face popping in a beat behind. */
+.story-layer{position:absolute;inset-inline:10px;bottom:68px;z-index:2;display:grid;justify-items:start;align-items:end;pointer-events:none}
+.story-layer>*{grid-area:1/1}
 .story-bubble{pointer-events:auto;position:relative;display:flex;align-items:flex-start;gap:8px;max-width:100%;
   padding:9px 12px 9px 9px;border-radius:18px 18px 18px 6px;background:#fff;color:#14121c;cursor:pointer;
   box-shadow:0 10px 26px -10px rgba(0,0,0,.55);transform-origin:0 100%;
-  animation:storyPop .38s cubic-bezier(.2,1.3,.4,1) backwards}
+  animation:storyPop .42s cubic-bezier(.2,1.25,.4,1) backwards}
 [dir="rtl"] .story-bubble{padding:9px 9px 9px 12px;border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
 .story-bubble::after{content:"";position:absolute;bottom:-6px;inset-inline-start:0;width:14px;height:14px;background:inherit;
   clip-path:polygon(0 0,100% 0,0 100%)}
 [dir="rtl"] .story-bubble::after{clip-path:polygon(0 0,100% 0,100% 100%)}
-.story-bubble.out{animation:storyOut .25s ease-in forwards}
-.story-bubble .avatar{flex:none}
+.story-bubble.out{animation:storyOut .3s ease-in forwards;pointer-events:none}
+.story-bubble .avatar{flex:none;animation:storyFace .45s .12s cubic-bezier(.2,1.4,.4,1) backwards}
 .story-say{min-width:0;display:grid;gap:1px}
 .story-say b{font-size:12px;color:color-mix(in srgb,var(--brand) 80%,#14121c);line-height:1.3}
 .story-say p{margin:0;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .story-del{align-self:center;flex:none;border:0;background:rgba(20,18,28,.08);color:#14121c;border-radius:99px;
   padding:4px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
-@keyframes storyPop{from{opacity:0;transform:scale(.6) translateY(8px)}}
-@keyframes storyOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
-@media (prefers-reduced-motion:reduce){.story-bubble,.story-bubble.out{animation:none}}
+@keyframes storyPop{from{opacity:0;transform:translateY(18px) scale(.85)}}
+@keyframes storyOut{to{opacity:0;transform:translateY(-22px) scale(.92)}}
+@keyframes storyFace{from{opacity:0;transform:scale(.3) rotate(-25deg)}}
+@media (prefers-reduced-motion:reduce){.story-bubble,.story-bubble.out,.story-bubble .avatar{animation:none}.story-bubble.out{display:none}}
 
 /* Writing one: a line on the card, just above its buttons. */
 .story-add{display:flex;gap:6px;align-items:center;padding:5px;border-radius:99px;background:var(--nx-glass);
@@ -1239,3 +1242,19 @@ a.announce.link{animation:linkGlowBox 2s ease-in-out infinite,announceOut .4s ea
   .sheet{align-items:center}
   .sheet-card{border-bottom:1px solid var(--line);border-radius:20px;max-height:86vh}
 }
+
+/* ---- "Put WE RUN on your Home Screen" (js/app.js, installNudge) ----
+   The app's own icon, a line of why, and the two taps as numbered rows, each
+   with the icon the phone itself shows for that step, coming in one by one. */
+.inst{text-align:center;padding:4px 18px 18px;justify-items:center}
+.inst-app{width:72px;height:72px;padding:9px;box-sizing:border-box;object-fit:contain;background:#fff;border-radius:22%;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.inst h2{margin:2px 0 0}
+.inst p{margin:0;max-width:34ch}
+.inst-steps{list-style:none;margin:4px 0 2px;padding:0;display:grid;gap:8px;width:100%;text-align:start}
+.inst-steps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--fg) 6%,transparent);
+  font-weight:600;animation:nxUp .4s var(--d,0s) cubic-bezier(.2,.7,.2,1) backwards}
+.inst-steps li>span:not(.inst-ico){flex:1}
+.inst-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:14px}
+.inst-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--fg)}
+.inst .btn.block{width:100%}
+@media (prefers-reduced-motion:reduce){.inst-steps li{animation:none}}
