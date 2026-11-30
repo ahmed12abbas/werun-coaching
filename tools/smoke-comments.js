@@ -82,6 +82,37 @@ function check(name, ok, detail) {
   r = await boss.call("POST", "/api/comments", { action: "delete", id });
   check("an admin takes it down", r.status === 200 && r.data.comments.length === 0, r);
 
+  // A coach may take down anybody's comment too.
+  const coach = who();
+  r = await coach.call("POST", "/api/auth/signup", { name: "Coach", email: "cm-d+" + stamp + "@example.invalid", password: pw });
+  await anon.call("POST", "/api/admin/coaches", { password: ADMIN, action: "add", id: r.data.user.id });
+  r = await a.call("POST", "/api/comments", { action: "add", target, text: "Second try" });
+  const id2 = r.data && r.data.comments[0] && r.data.comments[0].id;
+  r = await coach.call("POST", "/api/comments", { action: "list", target });
+  check("a coach is offered the delete on somebody else's comment", r.status === 200 && r.data.comments[0].can_delete === true, r);
+  r = await coach.call("POST", "/api/comments", { action: "delete", id: id2 });
+  check("…and takes it down", r.status === 200 && r.data.comments.length === 0, r);
+
+  // Session stories: the same table under a "slot:<id>:<date>" target.
+  r = await a.call("GET", "/api/week");
+  const day = r.data && (r.data.days || []).find((d) => (d.items || []).some((x) => x.schedule_id));
+  const slot = day && day.items.find((x) => x.schedule_id);
+  check("the week has a standing slot to hang stories on", !!slot, r.status);
+  if (slot) {
+    const story = "slot:" + slot.schedule_id + ":" + day.date;
+    r = await a.call("POST", "/api/comments", { action: "add", target: story, text: "x".repeat(400) });
+    check("a member adds a story, cut to 150", r.status === 200 && r.data.comments.length === 1 && r.data.comments[0].body.length === 150, r);
+    const sid = r.data && r.data.comments[0] && r.data.comments[0].id;
+    r = await b.call("POST", "/api/comments", { action: "list", target: story });
+    check("another member sees it", r.status === 200 && r.data.comments.length === 1 && r.data.comments[0].can_delete === false, r);
+    r = await a.call("POST", "/api/comments", { action: "add", target: "slot:made-up-" + stamp + ":" + day.date, text: "x" });
+    check("a slot the club does not have takes no story", r.status === 404, r.status);
+    r = await a.call("POST", "/api/comments", { action: "add", target: "slot:" + slot.schedule_id + ":2001-01-01", text: "x" });
+    check("…nor a date years away", r.status === 404, r.status);
+    r = await a.call("POST", "/api/comments", { action: "delete", id: sid });
+    check("the author takes their story down", r.status === 200 && r.data.comments.length === 0, r);
+  }
+
   console.log(failures ? failures + " failed" : "all passed");
   process.exit(failures ? 1 : 0);
 })();

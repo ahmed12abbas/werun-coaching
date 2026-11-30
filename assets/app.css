@@ -849,8 +849,8 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
    is mixed from --brand so a club colour set in /admin carries through. */
 .next-card{--nx-band:color-mix(in srgb,var(--brand) 24%,#12061f);--nx-day:color-mix(in srgb,var(--brand) 78%,#fff);
   --nx-glass:rgba(10,6,20,.62);--nx-ink:#fff;--nx-clock:rgba(10,6,20,.62);
-  --nx-ico:color-mix(in srgb,var(--brand) 40%,#1a0838);--nx-ico-ink:#fff;
-  display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr);padding:0;overflow:hidden;border:0;
+  --nx-ico:color-mix(in srgb,var(--brand) 40%,#1a0838);--nx-ico-ink:#fff;--nx-kick:rgba(255,255,255,.88);
+  display:grid;grid-template-columns:minmax(70px,23%) minmax(0,1fr);padding:0;overflow:hidden;border:0;
   border-radius:20px;background:#170d2b;color:#fff;isolation:isolate;
   box-shadow:0 18px 36px -18px color-mix(in srgb,var(--brand) 85%,#000)}
 .next-card :is(.next-day b,.next-title,.next-clock b,.next-clock span):lang(en){
@@ -858,22 +858,21 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
 .next-card :is(.next-day b,.next-title):lang(ar){
   font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;text-transform:none;letter-spacing:0}
 
-.next-band{background:var(--nx-band);display:flex;flex-direction:column;align-items:center;gap:14px;
-  padding:18px 6px;text-align:center;container-type:inline-size;min-width:0}
-.next-band-logo .brand-logo{height:34px}
-.next-day{display:grid;justify-items:center;margin-block:auto;width:100%;color:var(--nx-day)}
+/* Top to bottom: "Next up", the day in the middle, and room at the foot. */
+.next-band{background:var(--nx-band);display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:16px 5px;text-align:center;container-type:inline-size;min-width:0}
+.next-day{display:grid;justify-items:center;gap:8px;margin-block:auto;width:100%;color:var(--nx-day)}
+.next-day .countdown{font-size:11.5px;line-height:1.2;color:var(--nx-kick);white-space:normal;justify-content:center}
+.next-day .countdown::before{background:#7CF3A0}
 /* The word sized to fill the band from its own length (--n, set in
    nextCard), so "Monday" stands big and "Wednesday" still fits. */
-.next-day b{font-weight:700;line-height:.95;font-size:clamp(13px,calc(165cqi / var(--n,7)),60px)}
+.next-day b{font-weight:700;line-height:.95;font-size:clamp(11px,calc(165cqi / var(--n,7)),60px)}
 .next-day b:lang(ar){font-size:clamp(18px,calc(150cqi / var(--n,7)),46px);line-height:1.3}
 
-.next-stage{position:relative;display:flex;flex-direction:column;gap:9px;padding:14px;min-width:0;min-height:290px}
-.next-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:auto;
-  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.9);
-  text-shadow:0 1px 6px rgba(0,0,0,.35)}
-[dir="rtl"] .next-kicker{letter-spacing:0}
-.next-kicker .countdown{text-transform:none;letter-spacing:0;font-size:13px;color:inherit}
-.next-kicker .countdown::before{background:#7CF3A0}
+.next-stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:14px;
+  min-width:0;min-height:290px}
+.next-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;color:var(--nx-kick)}
+[dir="rtl"] .next-kicker{letter-spacing:0;font-size:12.5px}
 /* The picture fills the stage only; the band is solid and sits beside it. */
 .next-gif{position:absolute;inset:0;z-index:-2;width:100%;height:100%;margin:0;object-fit:cover;
   pointer-events:none;opacity:0;transform:scale(1.1);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
@@ -937,14 +936,13 @@ a.next-pill:hover{background:var(--brand-deep)}
    dark words, the purple place pill unchanged, and the time still in its dark
    box but under a yellow clock — the sun up. */
 .next-card.morning{--nx-band:#fff;--nx-day:var(--brand);--nx-glass:rgba(255,255,255,.8);--nx-ink:#14121c;
-  --nx-clock:rgba(18,14,24,.86);--nx-ico:#F6D33C;--nx-ico-ink:#1b1400;
+  --nx-clock:rgba(18,14,24,.86);--nx-ico:#F6D33C;--nx-ico-ink:#1b1400;--nx-kick:color-mix(in srgb,var(--brand) 70%,#14121c);
   background:#f6eef4;color:#14121c;box-shadow:0 18px 36px -20px color-mix(in srgb,var(--brand) 55%,transparent)}
 .next-card.morning .next-band{box-shadow:inset -1px 0 0 rgba(20,18,28,.06)}
 [dir="rtl"] .next-card.morning .next-band{box-shadow:inset 1px 0 0 rgba(20,18,28,.06)}
 /* No picture: a dawn sky, peach low and lilac high, like the clip's. */
 .next-card.morning:not(.has-media) .next-stage{
   background:linear-gradient(180deg,#e9e4f7 0%,#f6e3ea 48%,#fbe2cf 100%)}
-.next-card.morning:not(.has-media) .next-kicker{color:color-mix(in srgb,var(--brand) 70%,#14121c);text-shadow:none}
 .next-card.morning.has-media .next-stage::before{
   background:linear-gradient(180deg,rgba(10,5,24,.32) 0%,rgba(10,5,24,0) 26%)}
 /* The extras sit on a white glass strip of their own here: dark words on a
@@ -976,6 +974,71 @@ a.next-pill:hover{background:var(--brand-deep)}
   .next-card *{animation:none!important}
   .next-gif{transition:none;transform:none}
 }
+/* ---- session stories (js/app.js, storyRing / storyBubbles / storyCompose) ----
+   The circle at the foot of the Next Up band: a ring in the club's colours
+   while there is a story you have not seen, a quiet one once you have, and a
+   dashed "+" while there are none. The small "+" on its corner writes one. */
+.story-wrap{position:relative;display:grid;justify-items:center;width:100%}
+.story-ring{display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:var(--nx-kick);
+  cursor:pointer;font:inherit;width:100%}
+.story-face{position:relative;width:min(54px,72cqi);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  border:2px dashed currentColor;opacity:.9}
+.story-wrap.has .story-face{border:0;padding:3px;opacity:1;background:rgba(255,255,255,.45)}
+.story-wrap.fresh .story-face{background:conic-gradient(from 210deg,#F6D33C,var(--brand),#ff5fa2,#F6D33C)}
+.next-card.morning .story-wrap.has:not(.fresh) .story-face{background:rgba(20,18,28,.16)}
+.story-face .avatar{width:100%;height:100%;box-shadow:0 0 0 2.5px var(--nx-band)}
+.story-empty{font-size:26px;font-weight:300;line-height:1}
+.story-n{position:absolute;top:-4px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:99px;background:var(--brand);color:#fff;font-family:inherit;font-size:11px;font-weight:800;
+  line-height:19px;letter-spacing:0;box-shadow:0 0 0 2px var(--nx-band)}
+.story-label{font-size:11px;font-weight:700;line-height:1.2}
+/* Only once there is somebody's face in the circle: before that the whole
+   circle is the "+". A finger-sized target around a small badge. */
+.story-plus{display:none;position:absolute;top:calc(min(54px,72cqi) - 18px);inset-inline-start:calc(50% + min(54px,72cqi) / 2 - 16px);
+  width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--nx-band);background:var(--brand);color:#fff;
+  font:800 17px/1 var(--body);cursor:pointer;display:none;place-items:center}
+.story-plus::after{content:"";position:absolute;inset:-8px}
+.story-wrap.has .story-plus{display:grid}
+.story-ring:hover .story-face{transform:scale(1.04)}
+.story-ring:focus-visible,.story-plus:focus-visible{outline:2px solid var(--nx-day);outline-offset:3px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){
+  .story-wrap.fresh .story-face{animation:storyPulse 2.4s ease-in-out infinite}
+}
+@keyframes storyPulse{50%{transform:scale(1.06)}}
+
+/* The bubbles: over the picture, low on the band's side, just above the
+   card's buttons, one at a time — a speech bubble with its tail towards the
+   circle. In with a pop, out with a fade. */
+.story-layer{position:absolute;inset-inline:10px;bottom:68px;z-index:2;display:grid;justify-items:start;pointer-events:none}
+.story-bubble{pointer-events:auto;position:relative;display:flex;align-items:flex-start;gap:8px;max-width:100%;
+  padding:9px 12px 9px 9px;border-radius:18px 18px 18px 6px;background:#fff;color:#14121c;cursor:pointer;
+  box-shadow:0 10px 26px -10px rgba(0,0,0,.55);transform-origin:0 100%;
+  animation:storyPop .38s cubic-bezier(.2,1.3,.4,1) backwards}
+[dir="rtl"] .story-bubble{padding:9px 9px 9px 12px;border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
+.story-bubble::after{content:"";position:absolute;bottom:-6px;inset-inline-start:0;width:14px;height:14px;background:inherit;
+  clip-path:polygon(0 0,100% 0,0 100%)}
+[dir="rtl"] .story-bubble::after{clip-path:polygon(0 0,100% 0,100% 100%)}
+.story-bubble.out{animation:storyOut .25s ease-in forwards}
+.story-bubble .avatar{flex:none}
+.story-say{min-width:0;display:grid;gap:1px}
+.story-say b{font-size:12px;color:color-mix(in srgb,var(--brand) 80%,#14121c);line-height:1.3}
+.story-say p{margin:0;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.story-del{align-self:center;flex:none;border:0;background:rgba(20,18,28,.08);color:#14121c;border-radius:99px;
+  padding:4px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+@keyframes storyPop{from{opacity:0;transform:scale(.6) translateY(8px)}}
+@keyframes storyOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.story-bubble,.story-bubble.out{animation:none}}
+
+/* Writing one: a line on the card, just above its buttons. */
+.story-add{display:flex;gap:6px;align-items:center;padding:5px;border-radius:99px;background:var(--nx-glass);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:nxUp .3s cubic-bezier(.2,.7,.2,1)}
+.story-add input{flex:1;min-width:0;border:0;background:transparent;color:var(--nx-ink);padding:8px 10px;
+  font:inherit;font-size:15px}
+.story-add input::placeholder{color:currentColor;opacity:.65}
+.story-add input:focus{outline:none}
+.story-add .btn{border-radius:99px;padding:8px 14px;border:0}
+.story-shut{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:none;color:var(--nx-ink);
+  font-size:22px;line-height:1;cursor:pointer;opacity:.75}
 /* The title is the way into the session, so it is a button — and looks like
    the line of text it replaced, not like a button. */
 .hrow-title{padding:0;border:0;background:none;font:inherit;font-weight:650;line-height:1.3;

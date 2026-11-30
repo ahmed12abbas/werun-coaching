@@ -2280,20 +2280,21 @@ function nextCard(x) {
     el(
       "div",
       { class: "next-band" },
-      el("div", { class: "next-band-logo", "aria-hidden": "true" }, logoNode(34)),
+      el("div", { class: "next-kicker" }, t("aNextUp")),
       el(
         "div",
         { class: "next-day" },
         // The length rides along so the CSS can size the word to fill the
         // band, as the clip does: "Monday" big, "Wednesday" as big as fits.
-        el("b", { style: "--n:" + dayName.length }, dayName)
-      )
+        el("b", { style: "--n:" + dayName.length }, dayName),
+        countdownPill(it, x.date)
+      ),
+      it.schedule_id && !it.cancelled ? storyRing("slot:" + it.schedule_id + ":" + x.date) : null
     ),
     el(
       "div",
       { class: "next-stage" },
       gif,
-      el("div", { class: "next-kicker" }, el("span", {}, t("aNextUp")), countdownPill(it, x.date)),
       el(
         "div",
         { class: "next-row" },
@@ -2368,6 +2369,171 @@ function nextStaff(it) {
       came != null ? el("span", { class: "came" }, t("aCame", { n: came })) : null
     )
   );
+}
+
+/* ---- Session stories: the circle at the foot of the Next Up band ----
+   What the group says about this one session, as speech bubbles that pop up
+   over the card one after another and go again (STORY_MS each). The ones you
+   have not seen play by themselves when Home opens; a tap on the circle plays
+   them all again. The "+" on the circle opens a small box on the card to add
+   one. Any member can; each shows for 24 hours (the Worker's rule,
+   routes/comments.js). They are the comments table under a
+   "slot:<id>:<date>" target, so there is no second store to keep in step. */
+const STORY_MS = 3500;
+const storySeenKey = (target) => "werun.story." + target;
+const storySeen = (target) => {
+  try { return localStorage.getItem(storySeenKey(target)) || ""; } catch (e) { return ""; }
+};
+
+function storyRing(target) {
+  const face = el("span", { class: "story-face" });
+  const label = el("span", { class: "story-label" });
+  const ring = el("button", { class: "story-ring", type: "button", "aria-label": t("aStories") }, face, label);
+  const plus = el("button", { class: "story-plus", type: "button", "aria-label": t("aStoryAdd") }, "+");
+  const wrap = el("div", { class: "story-wrap" }, ring, plus);
+  let rows = [];
+  let playing = null;
+
+  const draw = (list) => {
+    rows = list || [];
+    const last = rows[rows.length - 1];
+    face.textContent = "";
+    if (last) {
+      face.append(avatarNode(last.avatar, last.name, "sm"));
+      if (rows.length > 1) face.append(el("span", { class: "story-n num" }, String(rows.length)));
+    } else face.append(el("span", { class: "story-empty", "aria-hidden": "true" }, "+"));
+    label.textContent = last ? t("aStories") : t("aStoryAdd");
+    wrap.classList.toggle("has", !!last);
+    wrap.classList.toggle("fresh", !!last && last.at > storySeen(target));
+  };
+
+  // One bubble at a time, from `from` on; a new play stops the one before.
+  const play = (from) => {
+    if (playing) playing.stop();
+    const card = wrap.closest(".next-card");
+    if (!card || !rows.length) return;
+    playing = storyBubbles(card, target, rows.slice(from), (list) => draw(list || rows));
+  };
+
+  ring.addEventListener("click", () => (rows.length ? play(0) : storyCompose(wrap, target, afterPost)));
+  plus.addEventListener("click", () => storyCompose(wrap, target, afterPost));
+  function afterPost(list) {
+    draw(list);
+    play(rows.length - 1); // just the one you posted
+  }
+
+  draw([]);
+  API.post("/api/comments", { action: "list", target: target })
+    .then((d) => {
+      draw(d.comments);
+      // New since you last looked: play those by themselves, once the card
+      // is on the page and has finished coming in.
+      const seen = storySeen(target);
+      const first = rows.findIndex((s) => s.at > seen);
+      if (first >= 0) setTimeout(() => { if (wrap.isConnected) play(first); }, 900);
+    })
+    .catch(() => {}); // no signal, or no table yet: the circle still lets you add one
+  return wrap;
+}
+
+/* The bubbles themselves: a layer over the card's picture, each story a
+   speech bubble with its tail towards the circle. A tap on one moves on;
+   your own (or any, for an admin) carries a Delete. */
+function storyBubbles(card, target, list, redraw) {
+  const stage = card.querySelector(".next-stage");
+  let layer = stage.querySelector(".story-layer");
+  if (!layer) {
+    layer = el("div", { class: "story-layer", "aria-live": "polite" });
+    stage.append(layer);
+  }
+  let i = 0;
+  let timer = null;
+  let done = false;
+
+  const markSeen = (s) => {
+    try {
+      if (s.at > storySeen(target)) localStorage.setItem(storySeenKey(target), s.at);
+    } catch (e) {}
+  };
+  const stop = () => {
+    done = true;
+    clearTimeout(timer);
+    layer.textContent = "";
+    redraw(null);
+  };
+  const next = () => {
+    clearTimeout(timer);
+    const old = layer.firstChild;
+    if (old) {
+      old.classList.add("out");
+      setTimeout(() => old.remove(), 250);
+    }
+    if (done || !card.isConnected) return;
+    if (i >= list.length) { done = true; return redraw(null); }
+    const s = list[i++];
+    const bubble = el(
+      "div",
+      { class: "story-bubble", role: "status" },
+      avatarNode(s.avatar, s.name, "sm"),
+      el("div", { class: "story-say" }, el("b", {}, s.name), el("p", { dir: "auto" }, s.body))
+    );
+    if (s.can_delete) {
+      bubble.append(el("button", { class: "story-del", type: "button", onclick: (e) => {
+        e.stopPropagation();
+        clearTimeout(timer);
+        if (!confirm(t("aCommentDelQ"))) { timer = setTimeout(next, 1500); return; }
+        API.post("/api/comments", { action: "delete", id: s.id })
+          .then((d) => { bubble.remove(); redraw(d.comments || []); next(); })
+          .catch((err) => { toast(errorText(err)); next(); });
+      } }, t("aCommentDel")));
+    }
+    bubble.addEventListener("click", next);
+    // Sat just above whatever is lowest on the card — the buttons, or the
+    // box for writing one when that is open — rather than over either.
+    const foot = storyFoot(stage);
+    if (foot) layer.style.bottom = Math.round(stage.getBoundingClientRect().bottom - foot.getBoundingClientRect().top + 10) + "px";
+    layer.append(bubble);
+    markSeen(s);
+    timer = setTimeout(next, STORY_MS);
+  };
+  next();
+  return { stop: stop };
+}
+
+/* The lowest thing on the card that a bubble must not cover: the box for
+   writing a story when it is open, otherwise the buttons (homeActions). */
+const storyFoot = (stage) => stage.querySelector(":scope > .story-add") || stage.querySelector(":scope > .hrow-do, :scope > .tag");
+
+/* The small box on the card for adding one: a line of text and Post, just
+   above the card's buttons, gone again once it has posted or been closed. */
+function storyCompose(wrap, target, after) {
+  const card = wrap.closest(".next-card");
+  if (!card) return;
+  const stage = card.querySelector(".next-stage");
+  const open = stage.querySelector(".story-add");
+  if (open) return open.querySelector("input").focus();
+
+  const input = el("input", { type: "text", maxlength: "150", placeholder: t("aStoryPh"), dir: "auto", "aria-label": t("aStoryPh") });
+  const send = el("button", { class: "btn primary sm", type: "submit" }, t("aStorySend"));
+  const shut = el("button", { class: "story-shut", type: "button", "aria-label": t("aClose") }, "×");
+  const form = el("form", { class: "story-add" }, input, send, shut);
+  shut.addEventListener("click", () => form.remove());
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const body = input.value.trim();
+    if (!body) return input.focus();
+    send.disabled = true;
+    API.post("/api/comments", { action: "add", target: target, text: body })
+      .then((d) => {
+        form.remove();
+        after(d.comments || []);
+      })
+      .catch((err) => toast(errorText(err)))
+      .finally(() => { send.disabled = false; });
+  });
+  // Just above the card's buttons.
+  stage.insertBefore(form, storyFoot(stage));
+  input.focus();
 }
 
 /* The animation an admin put on this session's weekly slot (/admin, Theme),
