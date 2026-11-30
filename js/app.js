@@ -2248,44 +2248,96 @@ function codeLoop(box, id, date) {
    next one they are down for, or failing that the next one they could join.
    Everything needed to act on it is on the card, so most mornings Home is
    one tap. */
+/* Laid out like the club's own session clips: a band down the start side
+   with the day, and over the picture a glass box (the place on a purple pill,
+   the title) with the time in a box of its own beside it. In the reader's
+   language only. Two looks, as the clips have: night for an evening session
+   (purple band, dark glass) and morning for one before noon (white band,
+   white glass, a yellow clock). Under those, what the clip has no room for:
+   the steps, the points, and staff's head count. */
 function nextCard(x) {
   const it = x.it;
   const day = new Date(x.date + "T00:00:00");
   const place = side(it, "place");
   const what = side(it, "desc");
   const gif = nextGif(it);
+  const time = nextTime(it, x.date);
+  const dayName = day.toLocaleDateString(locale(), { weekday: "long" });
+  const at = startsAt(it, x.date);
+  const morning = at ? at.getHours() < 12 : false;
+  const pill = place
+    ? el(
+        it.map_url ? "a" : "span",
+        it.map_url
+          ? { class: "next-pill", href: it.map_url, target: "_blank", rel: "noopener noreferrer", title: t("aOpenMap") }
+          : { class: "next-pill" },
+        place
+      )
+    : null;
   return el(
     "div",
-    { class: "card pad stack next-card" + (gif ? " has-media" : "") },
-    el("div", { class: "next-kicker" }, el("span", {}, t("aNextUp")), countdownPill(it, x.date)),
-    el("button", { class: "next-title", type: "button", onclick: () => openItem(it, x.date) }, side(it, "title")),
+    { class: "card next-card" + (gif ? " has-media" : "") + (morning ? " morning" : "") },
     el(
       "div",
-      { class: "next-ticket" },
+      { class: "next-band" },
+      el("div", { class: "next-band-logo", "aria-hidden": "true" }, logoNode(34)),
       el(
         "div",
-        { class: "next-stats" },
-        nextStat(day.toLocaleDateString(locale(), { day: "numeric", month: "short" }), day.toLocaleDateString(locale(), { weekday: "long" })),
-        nextStat(t("aNxStart"), prettyTime(it, x.date)),
-        nextStat(t("aPoints"), el("bdi", { dir: "ltr" }, "+" + (it.points || 0)))
-      ),
-      what ? el("div", { class: "next-steps", dir: "auto" }, nextSteps(what)) : null,
-      place
-        ? it.map_url
-          ? el("a", { class: "next-place", href: it.map_url, target: "_blank", rel: "noopener noreferrer", title: t("aOpenMap") },
-              el("span", { class: "grow" }, place), el("span", { class: "next-map" }, t("aMapShort")))
-          : el("span", { class: "next-place" }, el("span", { class: "grow" }, place))
-        : null,
-      nextStaff(it)
+        { class: "next-day" },
+        // The length rides along so the CSS can size the word to fill the
+        // band, as the clip does: "Monday" big, "Wednesday" as big as fits.
+        el("b", { style: "--n:" + dayName.length }, dayName)
+      )
     ),
-    homeActions(x),
-    gif
+    el(
+      "div",
+      { class: "next-stage" },
+      gif,
+      el("div", { class: "next-kicker" }, el("span", {}, t("aNextUp")), countdownPill(it, x.date)),
+      el(
+        "div",
+        { class: "next-row" },
+        el(
+          "div",
+          { class: "next-box" },
+          pill,
+          el("button", { class: "next-title", type: "button", onclick: () => openItem(it, x.date) }, side(it, "title"))
+        ),
+        el(
+          "div",
+          { class: "next-clock" },
+          el("span", { class: "next-clock-ico", "aria-hidden": "true", html: CLOCK_SVG }),
+          el("b", {}, time.main),
+          time.period ? el("span", {}, time.period) : null
+        )
+      ),
+      el(
+        "div",
+        { class: "next-info" },
+        what ? el("div", { class: "next-steps", dir: "auto" }, nextSteps(what)) : null,
+        el("div", { class: "next-pts" }, el("bdi", { dir: "ltr" }, "+" + (it.points || 0)), " ", t("aPoints")),
+        nextStaff(it)
+      ),
+      homeActions(x)
+    )
   );
 }
 
-/* One cell of the card's day / start / points strip: a small label over the value. */
-const nextStat = (label, value) =>
-  el("div", { class: "next-stat" }, el("span", { class: "next-stat-k" }, label), el("span", { class: "next-stat-v" }, value));
+/* "8:00" and "PM" apart, as the clip sets them: the hour big, the half of
+   the day small under it. */
+function nextTime(it, date) {
+  const at = startsAt(it, date);
+  if (!at) return { main: prettyTime(it, date), period: "" };
+  const parts = new Intl.DateTimeFormat(locale(), { hour: "numeric", minute: "2-digit" }).formatToParts(at);
+  return {
+    main: parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim(),
+    period: parts.filter((p) => p.type === "dayPeriod").map((p) => p.value).join(""),
+  };
+}
+
+const CLOCK_SVG =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">' +
+  '<path d="M9 6v7h7"/></svg>';
 
 /* The slot's line read as the session's parts in order — "1 min ×5 @10K,
    500m easy, 1 min ×5 @10K" is three things to do, not one sentence. A line

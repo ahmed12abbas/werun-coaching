@@ -840,113 +840,142 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
 .greet-date{font-size:13px;color:var(--muted);font-weight:600}
 .greet h1{margin:0;font-size:26px;line-height:1.15;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .greet h1 .tag{font-size:12px;padding:2px 9px 0}
-.next-card{background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 45%,transparent);
-  border-radius:20px;box-shadow:0 10px 28px -18px color-mix(in srgb,var(--brand) 80%,transparent)}
-.next-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-deep)}
-[dir="rtl"] .next-kicker{letter-spacing:0}
-.next-kicker .countdown{text-transform:none;letter-spacing:0;font-size:13px}
-/* The display face carries a little air on its leading edge; nudged back so
-   the title's first letter stands on the same line as the kicker's, by eye. */
-.next-title{padding:0;border:0;background:none;color:inherit;font-family:var(--display);font-size:30px;font-weight:600;
-  line-height:1.05;text-align:start;cursor:pointer;text-transform:uppercase;margin-inline-start:-.03em}
-.next-title:hover{color:var(--brand)}
-/* ---- the ticket: everything about the session in one panel ----
-   A strip of three (day, start, points) with hairlines between, the
-   workout as its parts in order, the place as a row you can tap, and for
-   staff the head count filling a bar. One panel rather than five equal
-   pills, so the eye reads when, then what, then where. */
-.next-ticket{--tk-bg:var(--card);--tk-line:var(--line);--tk-k:var(--muted);--tk-v:var(--fg);
-  --tk-step:var(--brand-soft);--tk-acc:var(--brand);
-  background:var(--tk-bg);border:1px solid var(--tk-line);border-radius:16px;overflow:hidden}
-/* The time and points take what they need; the day gives way, since
-   "Wednesday" can lose a letter and still read, a clipped time cannot. */
-.next-stats{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
-.next-stat{display:grid;gap:1px;padding:10px clamp(10px,3.4vw,14px) 9px;min-width:0}
-.next-stat+.next-stat{border-inline-start:1px solid var(--tk-line)}
-.next-stat-k{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tk-k);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-[dir="rtl"] .next-stat-k{letter-spacing:0;font-size:11.5px}
-.next-stat-v{font-family:var(--display);font-size:clamp(20px,6vw,24px);font-weight:600;line-height:1.05;color:var(--tk-v);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-[dir="rtl"] .next-stat-v{font-size:18px;line-height:1.5}
-.next-stat:last-child .next-stat-v{color:var(--tk-acc)}
-.next-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:11px 14px;border-top:1px solid var(--tk-line)}
-.next-step{background:var(--tk-step);border-radius:8px;padding:4px 9px 3px;font-size:13px;font-weight:650;line-height:1.35}
-/* "›" is a bidi-mirrored glyph, so it points the reading way in Arabic too. */
-.next-sep{font-weight:700;opacity:.5;color:var(--tk-v)}
-.next-place,.next-place:visited{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--tk-line);
-  font-size:14px;font-weight:650;color:var(--tk-v);text-decoration:none}
-.next-place::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tk-acc);flex:none;
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--tk-acc) 25%,transparent)}
-.next-map{font-size:12px;font-weight:700;color:var(--tk-acc);white-space:nowrap}
-.next-map::after{content:" \2197";display:inline-block}
-[dir="rtl"] .next-map::after{transform:scaleX(-1)}
-a.next-place:hover .grow{text-decoration:underline;text-underline-offset:3px}
-.next-staff{display:grid;gap:7px;padding:11px 14px 12px;border-top:1px solid var(--tk-line)}
-.next-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--tk-acc) 20%,transparent);overflow:hidden}
-.next-bar i{display:block;height:100%;min-width:6px;border-radius:inherit;background:var(--tk-acc);
-  transition:width .6s cubic-bezier(.2,.7,.2,1)}
-.next-staff-t{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:650;color:var(--tk-k)}
-.next-staff-t .came{color:var(--tk-acc)}
-
-/* ---- Next Up with the admin's animation behind it (js/app.js, nextGif) ----
-   A photo card: the picture at full strength, a fade from the club's dark
-   purple up from the bottom so white words read over any frame, the kicker
-   at the top and the rest settled low so the picture's middle stays clear.
-   Its own stacking context, so the picture and the fade sit under the words. */
-.next-card.has-media{position:relative;isolation:isolate;overflow:hidden;border:0;min-height:320px;
-  display:flex;flex-direction:column;justify-content:flex-end;background:#1d1433;color:#fff;
+/* ---- Next Up, laid out like the club's session clips (js/app.js, nextCard) ----
+   A band down the start side with the day; beside it the session's picture
+   with a glass box over it (the place on a purple pill, the title) and the
+   time in a box of its own. In the reader's language only. Two looks, as the
+   clips have: night (purple band, dark glass) by default, and .morning for a
+   session before noon (white band, white glass, a yellow clock). Every purple
+   is mixed from --brand so a club colour set in /admin carries through. */
+.next-card{--nx-band:color-mix(in srgb,var(--brand) 24%,#12061f);--nx-day:color-mix(in srgb,var(--brand) 78%,#fff);
+  --nx-glass:rgba(10,6,20,.62);--nx-ink:#fff;--nx-clock:rgba(10,6,20,.62);
+  --nx-ico:color-mix(in srgb,var(--brand) 40%,#1a0838);--nx-ico-ink:#fff;
+  display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr);padding:0;overflow:hidden;border:0;
+  border-radius:20px;background:#170d2b;color:#fff;isolation:isolate;
   box-shadow:0 18px 36px -18px color-mix(in srgb,var(--brand) 85%,#000)}
-.next-card.has-media>.next-kicker{margin-bottom:auto;color:rgba(255,255,255,.9)}
-.next-card.has-media::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(20,10,44,.45) 0%,rgba(20,10,44,0) 26%,rgba(20,10,44,.2) 44%,rgba(20,10,44,.88) 100%),
-    linear-gradient(90deg,color-mix(in srgb,var(--brand) 38%,transparent) 0%,transparent 65%)}
-[dir="rtl"] .next-card.has-media::before{
-  background:linear-gradient(180deg,rgba(20,10,44,.45) 0%,rgba(20,10,44,0) 26%,rgba(20,10,44,.2) 44%,rgba(20,10,44,.88) 100%),
-    linear-gradient(270deg,color-mix(in srgb,var(--brand) 38%,transparent) 0%,transparent 65%)}
-/* In: the picture fades up and settles from a slight zoom once it has
-   loaded (.on), so a slow connection shows the card, never a blank box. */
-.next-card>.next-gif{position:absolute;inset:0;z-index:-2;width:100%;height:100%;margin:0;object-fit:cover;
+.next-card :is(.next-day b,.next-title,.next-clock b,.next-clock span):lang(en){
+  font-family:"Teko",-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.next-card :is(.next-day b,.next-title):lang(ar){
+  font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;text-transform:none;letter-spacing:0}
+
+.next-band{background:var(--nx-band);display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:18px 6px;text-align:center;container-type:inline-size;min-width:0}
+.next-band-logo .brand-logo{height:34px}
+.next-day{display:grid;justify-items:center;margin-block:auto;width:100%;color:var(--nx-day)}
+/* The word sized to fill the band from its own length (--n, set in
+   nextCard), so "Monday" stands big and "Wednesday" still fits. */
+.next-day b{font-weight:700;line-height:.95;font-size:clamp(13px,calc(165cqi / var(--n,7)),60px)}
+.next-day b:lang(ar){font-size:clamp(18px,calc(150cqi / var(--n,7)),46px);line-height:1.3}
+
+.next-stage{position:relative;display:flex;flex-direction:column;gap:9px;padding:14px;min-width:0;min-height:290px}
+.next-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:auto;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.9);
+  text-shadow:0 1px 6px rgba(0,0,0,.35)}
+[dir="rtl"] .next-kicker{letter-spacing:0}
+.next-kicker .countdown{text-transform:none;letter-spacing:0;font-size:13px;color:inherit}
+.next-kicker .countdown::before{background:#7CF3A0}
+/* The picture fills the stage only; the band is solid and sits beside it. */
+.next-gif{position:absolute;inset:0;z-index:-2;width:100%;height:100%;margin:0;object-fit:cover;
   pointer-events:none;opacity:0;transform:scale(1.1);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.next-card>.next-gif.on{opacity:1;transform:none}
-.next-card.has-media .next-title{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.next-card.has-media .next-title:hover{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-/* The ticket as dark frosted glass: the picture shows through blurred, and
-   the words stay legible over a bright frame. The accent is the club's
-   lighter purple, which holds its contrast on the dark glass. */
-.next-card.has-media .next-ticket{--tk-bg:rgba(22,12,46,.52);--tk-line:rgba(255,255,255,.14);
-  --tk-k:rgba(255,255,255,.66);--tk-v:#fff;--tk-step:rgba(255,255,255,.13);
-  --tk-acc:color-mix(in srgb,var(--brand) 55%,#fff);
-  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-.next-card.has-media .countdown{color:#fff}
-.next-card.has-media .countdown::before{background:#7CF3A0}
+.next-gif.on{opacity:1;transform:none}
+.next-card.has-media .next-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,5,24,.4) 0%,rgba(10,5,24,0) 28%,rgba(10,5,24,.1) 55%,rgba(10,5,24,.6) 100%)}
+.next-card:not(.has-media) .next-stage{
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--brand) 38%,transparent),transparent 62%)}
+[dir="rtl"] .next-card:not(.has-media) .next-stage{
+  background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--brand) 38%,transparent),transparent 62%)}
+
+.next-row{display:flex;gap:8px;align-items:center}
+.next-box{flex:1 1 auto;min-width:0;display:grid;gap:8px;padding:9px 9px 12px;text-align:center;
+  background:var(--nx-glass);border-radius:16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.next-pill,.next-pill:visited{display:block;background:var(--brand);border-radius:10px;padding:7px 8px 6px;
+  color:#fff;text-decoration:none;line-height:1.25;font-size:14px;font-weight:700}
+a.next-pill:hover{background:var(--brand-deep)}
+.next-title{padding:4px 2px 0;border:0;background:none;color:var(--nx-ink);cursor:pointer;text-align:center;
+  font-weight:700;font-size:clamp(28px,8.4vw,38px);line-height:1}
+.next-title:lang(ar){font-size:clamp(23px,7vw,31px);line-height:1.3}
+.next-title:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+.next-clock{flex:none;display:grid;justify-items:center;gap:1px;padding:10px 10px 7px;min-width:64px;color:#fff;
+  background:var(--nx-clock);border-radius:16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.next-clock-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-bottom:5px;
+  background:var(--nx-ico);color:var(--nx-ico-ink)}
+.next-clock b{font-family:"Teko",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:32px;font-weight:600;line-height:.9;
+  letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.next-clock span:last-child{font-size:17px;font-weight:600;line-height:1.1}
+.next-clock span:last-child:lang(ar){font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:14px}
+
+/* What the clip has no room for: the steps, the points, staff's head count.
+   At night no panel of its own — small glass chips straight on the picture,
+   so the bottom of the card is still the photo. */
+.next-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 2px;color:var(--nx-ink);
+  text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.next-steps{display:flex;flex-wrap:wrap;align-items:center;gap:5px 4px;flex:1 1 auto;min-width:0}
+.next-step{background:var(--nx-glass);border-radius:7px;padding:3px 8px 2px;font-size:12px;font-weight:650;line-height:1.35;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-shadow:none}
+/* "›" is a bidi-mirrored glyph, so it points the reading way in Arabic too. */
+.next-sep{font-weight:700;opacity:.7}
+.next-pts{font-size:12px;font-weight:700;white-space:nowrap;margin-inline-start:auto}
+.next-pts bdi{font-family:"Teko",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:21px;line-height:1;vertical-align:-2px}
+.next-staff{flex:1 1 100%;display:grid;gap:6px}
+.next-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.next-bar i{display:block;height:100%;min-width:5px;border-radius:inherit;background:var(--nx-day)}
+.next-staff-t{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:650;opacity:.88}
+.next-staff-t .came{font-weight:800}
+
 /* The buttons stay solid over the picture: a not-yet-open Check in is the
-   club's purple dimmed, not see-through; "Can't make it" is plain white. */
-/* .hrow-do grows to fill its row in the lists; in this column it would grow
-   tall instead, so here it keeps its own height. */
-.next-card.has-media>.hrow-do{flex:none}
-.next-card.has-media .btn{border:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
-.next-card.has-media .btn:not(.primary){background:#fff;color:#1d1433}
-.next-card.has-media .btn[disabled]{opacity:1;color:rgba(255,255,255,.72);
-  background:color-mix(in srgb,var(--brand) 42%,#2a1f45)}
-.next-card.has-media .tag.done{background:rgba(255,255,255,.92);color:#1d1433}
-/* In, for the words: each line a beat after the last, under the picture's fade-up. */
-.next-card>:not(.next-gif){animation:nextIn .55s cubic-bezier(.2,.7,.2,1) backwards}
-.next-card>:nth-child(2){animation-delay:.08s}
-.next-card>:nth-child(3){animation-delay:.16s}
-.next-card>:nth-child(4){animation-delay:.24s}
-.next-card>:nth-child(5){animation-delay:.32s}
-.next-card>:nth-child(6){animation-delay:.4s}
-@keyframes nextIn{from{opacity:0;transform:translateY(12px)}}
+   club's purple dimmed, not see-through; "Can't make it" is plain white.
+   .hrow-do grows to fill its row in the lists; here it keeps its height. */
+.next-card .hrow-do{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.next-card .hrow-do .btn{flex:1 1 auto;padding-block:11px;border:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.next-card .btn:not(.primary){background:#fff;color:#1d1433}
+.next-card .btn[disabled]{opacity:1;color:rgba(255,255,255,.72);background:color-mix(in srgb,var(--brand) 42%,#2a1f45)}
+.next-card .tag.done{align-self:flex-start;background:rgba(255,255,255,.92);color:#1d1433}
+
+/* ---- the morning look (a session before noon), from the club's morning clips:
+   a white band with the day in the club's purple, frosted white glass with
+   dark words, the purple place pill unchanged, and the time still in its dark
+   box but under a yellow clock — the sun up. */
+.next-card.morning{--nx-band:#fff;--nx-day:var(--brand);--nx-glass:rgba(255,255,255,.8);--nx-ink:#14121c;
+  --nx-clock:rgba(18,14,24,.86);--nx-ico:#F6D33C;--nx-ico-ink:#1b1400;
+  background:#f6eef4;color:#14121c;box-shadow:0 18px 36px -20px color-mix(in srgb,var(--brand) 55%,transparent)}
+.next-card.morning .next-band{box-shadow:inset -1px 0 0 rgba(20,18,28,.06)}
+[dir="rtl"] .next-card.morning .next-band{box-shadow:inset 1px 0 0 rgba(20,18,28,.06)}
+/* No picture: a dawn sky, peach low and lilac high, like the clip's. */
+.next-card.morning:not(.has-media) .next-stage{
+  background:linear-gradient(180deg,#e9e4f7 0%,#f6e3ea 48%,#fbe2cf 100%)}
+.next-card.morning:not(.has-media) .next-kicker{color:color-mix(in srgb,var(--brand) 70%,#14121c);text-shadow:none}
+.next-card.morning.has-media .next-stage::before{
+  background:linear-gradient(180deg,rgba(10,5,24,.32) 0%,rgba(10,5,24,0) 26%)}
+/* The extras sit on a white glass strip of their own here: dark words on a
+   bright morning photo need something under them. */
+.next-card.morning .next-info{background:var(--nx-glass);border-radius:14px;padding:9px 10px;text-shadow:none;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.next-card.morning .next-step{background:color-mix(in srgb,var(--brand) 12%,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}
+.next-card.morning .next-pts bdi{color:var(--brand)}
+.next-card.morning .next-bar{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.next-card.morning .next-bar i{background:var(--brand)}
+.next-card.morning .next-staff-t .came{color:var(--brand)}
+.next-card.morning .btn:not(.primary){box-shadow:0 6px 16px -8px rgba(20,18,28,.35)}
+.next-card.morning .btn[disabled]{color:#fff;background:color-mix(in srgb,var(--brand) 45%,#fff)}
+
+/* In, as the clip builds: the glass box, then the place drops onto it, the
+   title, the time from the side, and the day in the band; the rest a beat after. */
+.next-box{animation:nxUp .55s cubic-bezier(.2,.7,.2,1) backwards}
+.next-pill{animation:nxDrop .5s .18s cubic-bezier(.2,.7,.2,1) backwards}
+.next-title{animation:nxUp .5s .32s cubic-bezier(.2,.7,.2,1) backwards}
+.next-clock{animation:nxSide .55s .42s cubic-bezier(.2,.7,.2,1) backwards}
+.next-day b{animation:nxUp .6s .3s cubic-bezier(.2,.7,.2,1) backwards}
+.next-kicker,.next-info,.next-card .hrow-do,.next-card .tag.done{animation:nxUp .5s .6s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes nxUp{from{opacity:0;transform:translateY(12px)}}
+@keyframes nxDrop{from{opacity:0;transform:translateY(-10px)}}
+@keyframes nxSide{from{opacity:0;transform:translateX(18px)}}
+[dir="rtl"] .next-clock{animation-name:nxSideR}
+@keyframes nxSideR{from{opacity:0;transform:translateX(-18px)}}
 @media (prefers-reduced-motion:reduce){
-  .next-card>:not(.next-gif){animation:none}
-  .next-card>.next-gif{transition:none;transform:none}
+  .next-card *{animation:none!important}
+  .next-gif{transition:none;transform:none}
 }
-.next-card .hrow-do{display:flex;gap:8px;flex-wrap:wrap}
-.next-card .hrow-do .btn{flex:1 1 auto;padding-block:11px}
-.next-card>.tag{align-self:flex-start}
 /* The title is the way into the session, so it is a button — and looks like
    the line of text it replaced, not like a button. */
 .hrow-title{padding:0;border:0;background:none;font:inherit;font-weight:650;line-height:1.3;
