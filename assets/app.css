@@ -851,12 +851,44 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
 .next-title{padding:0;border:0;background:none;color:inherit;font-family:var(--display);font-size:30px;font-weight:600;
   line-height:1.05;text-align:start;cursor:pointer;text-transform:uppercase;margin-inline-start:-.03em}
 .next-title:hover{color:var(--brand)}
-.next-when{display:flex;flex-wrap:wrap;gap:6px}
-.next-chip{background:var(--card);border-radius:999px;padding:5px 12px 4px;font-size:13px;font-weight:650;line-height:1.3}
-.next-chip.coming{color:var(--brand)}
-/* The time is a .num for the rest of the app; here it must sit on the same
-   line as "Saturday" beside it, so it takes the chip's own height. */
-.next-chip.num{font-family:inherit;font-size:13px;line-height:1.3;letter-spacing:0;font-variant-numeric:tabular-nums}
+/* ---- the ticket: everything about the session in one panel ----
+   A strip of three (day, start, points) with hairlines between, the
+   workout as its parts in order, the place as a row you can tap, and for
+   staff the head count filling a bar. One panel rather than five equal
+   pills, so the eye reads when, then what, then where. */
+.next-ticket{--tk-bg:var(--card);--tk-line:var(--line);--tk-k:var(--muted);--tk-v:var(--fg);
+  --tk-step:var(--brand-soft);--tk-acc:var(--brand);
+  background:var(--tk-bg);border:1px solid var(--tk-line);border-radius:16px;overflow:hidden}
+/* The time and points take what they need; the day gives way, since
+   "Wednesday" can lose a letter and still read, a clipped time cannot. */
+.next-stats{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.next-stat{display:grid;gap:1px;padding:10px clamp(10px,3.4vw,14px) 9px;min-width:0}
+.next-stat+.next-stat{border-inline-start:1px solid var(--tk-line)}
+.next-stat-k{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tk-k);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[dir="rtl"] .next-stat-k{letter-spacing:0;font-size:11.5px}
+.next-stat-v{font-family:var(--display);font-size:clamp(20px,6vw,24px);font-weight:600;line-height:1.05;color:var(--tk-v);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+[dir="rtl"] .next-stat-v{font-size:18px;line-height:1.5}
+.next-stat:last-child .next-stat-v{color:var(--tk-acc)}
+.next-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:11px 14px;border-top:1px solid var(--tk-line)}
+.next-step{background:var(--tk-step);border-radius:8px;padding:4px 9px 3px;font-size:13px;font-weight:650;line-height:1.35}
+/* "›" is a bidi-mirrored glyph, so it points the reading way in Arabic too. */
+.next-sep{font-weight:700;opacity:.5;color:var(--tk-v)}
+.next-place,.next-place:visited{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--tk-line);
+  font-size:14px;font-weight:650;color:var(--tk-v);text-decoration:none}
+.next-place::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tk-acc);flex:none;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--tk-acc) 25%,transparent)}
+.next-map{font-size:12px;font-weight:700;color:var(--tk-acc);white-space:nowrap}
+.next-map::after{content:" \2197";display:inline-block}
+[dir="rtl"] .next-map::after{transform:scaleX(-1)}
+a.next-place:hover .grow{text-decoration:underline;text-underline-offset:3px}
+.next-staff{display:grid;gap:7px;padding:11px 14px 12px;border-top:1px solid var(--tk-line)}
+.next-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--tk-acc) 20%,transparent);overflow:hidden}
+.next-bar i{display:block;height:100%;min-width:6px;border-radius:inherit;background:var(--tk-acc);
+  transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.next-staff-t{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:650;color:var(--tk-k)}
+.next-staff-t .came{color:var(--tk-acc)}
 
 /* ---- Next Up with the admin's animation behind it (js/app.js, nextGif) ----
    A photo card: the picture at full strength, a fade from the club's dark
@@ -880,15 +912,14 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
 .next-card>.next-gif.on{opacity:1;transform:none}
 .next-card.has-media .next-title{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .next-card.has-media .next-title:hover{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-/* Frosted chips: they read as glass over the picture, and stay legible over
-   a bright frame because of the fade under them. */
-.next-card.has-media .next-chip{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.next-card.has-media .next-chip.coming{background:color-mix(in srgb,var(--brand) 62%,transparent);
-  border-color:color-mix(in srgb,var(--brand) 80%,#fff)}
-.next-card.has-media .next-desc{color:rgba(255,255,255,.92)}
-.next-card.has-media .next-place,.next-card.has-media .next-place:visited{color:#fff}
-.next-card.has-media .next-place::before{background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 70%,transparent)}
+/* The ticket as dark frosted glass: the picture shows through blurred, and
+   the words stay legible over a bright frame. The accent is the club's
+   lighter purple, which holds its contrast on the dark glass. */
+.next-card.has-media .next-ticket{--tk-bg:rgba(22,12,46,.52);--tk-line:rgba(255,255,255,.14);
+  --tk-k:rgba(255,255,255,.66);--tk-v:#fff;--tk-step:rgba(255,255,255,.13);
+  --tk-acc:color-mix(in srgb,var(--brand) 55%,#fff);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .next-card.has-media .countdown{color:#fff}
 .next-card.has-media .countdown::before{background:#7CF3A0}
 /* The buttons stay solid over the picture: a not-yet-open Check in is the
@@ -913,9 +944,6 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
   .next-card>:not(.next-gif){animation:none}
   .next-card>.next-gif{transition:none;transform:none}
 }
-.next-desc{font-size:14px}
-.next-place{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
-.next-place::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
 .next-card .hrow-do{display:flex;gap:8px;flex-wrap:wrap}
 .next-card .hrow-do .btn{flex:1 1 auto;padding-block:11px}
 .next-card>.tag{align-self:flex-start}

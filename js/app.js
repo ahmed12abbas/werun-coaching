@@ -2261,21 +2261,60 @@ function nextCard(x) {
     el("button", { class: "next-title", type: "button", onclick: () => openItem(it, x.date) }, side(it, "title")),
     el(
       "div",
-      { class: "next-when" },
-      el("span", { class: "next-chip" }, day.toLocaleDateString(locale(), { weekday: "long" })),
-      el("span", { class: "next-chip num" }, prettyTime(it, x.date)),
-      el("span", { class: "next-chip" }, t("aPts", { n: it.points })),
-      it.coming != null ? el("span", { class: "next-chip coming" }, t("aComing", { n: it.coming })) : null,
-      it.came != null ? el("span", { class: "next-chip coming" }, t("aCame", { n: it.came })) : null
+      { class: "next-ticket" },
+      el(
+        "div",
+        { class: "next-stats" },
+        nextStat(day.toLocaleDateString(locale(), { day: "numeric", month: "short" }), day.toLocaleDateString(locale(), { weekday: "long" })),
+        nextStat(t("aNxStart"), prettyTime(it, x.date)),
+        nextStat(t("aPoints"), el("bdi", { dir: "ltr" }, "+" + (it.points || 0)))
+      ),
+      what ? el("div", { class: "next-steps", dir: "auto" }, nextSteps(what)) : null,
+      place
+        ? it.map_url
+          ? el("a", { class: "next-place", href: it.map_url, target: "_blank", rel: "noopener noreferrer", title: t("aOpenMap") },
+              el("span", { class: "grow" }, place), el("span", { class: "next-map" }, t("aMapShort")))
+          : el("span", { class: "next-place" }, el("span", { class: "grow" }, place))
+        : null,
+      nextStaff(it)
     ),
-    what ? el("div", { class: "next-desc", dir: "auto" }, what) : null,
-    place
-      ? it.map_url
-        ? el("a", { class: "place next-place", href: it.map_url, target: "_blank", rel: "noopener noreferrer", title: t("aOpenMap") }, place)
-        : el("span", { class: "next-place" }, place)
-      : null,
     homeActions(x),
     gif
+  );
+}
+
+/* One cell of the card's day / start / points strip: a small label over the value. */
+const nextStat = (label, value) =>
+  el("div", { class: "next-stat" }, el("span", { class: "next-stat-k" }, label), el("span", { class: "next-stat-v" }, value));
+
+/* The slot's line read as the session's parts in order — "1 min ×5 @10K,
+   500m easy, 1 min ×5 @10K" is three things to do, not one sentence. A line
+   with no comma ("Long run 80min") stays one part. */
+const nextSteps = (what) =>
+  what.split(/\s*[,،]\s*/).filter(Boolean).flatMap((s, i) => [
+    i ? el("span", { class: "next-sep", "aria-hidden": "true" }, "›") : null,
+    el("span", { class: "next-step" }, s),
+  ]);
+
+/* Staff only (the Worker sends the counts to nobody else): how many are down
+   for it, and on the day how many of them have scanned, as a bar filling up. */
+function nextStaff(it) {
+  if (it.coming == null && it.came == null) return null;
+  const coming = it.coming || 0;
+  const came = it.came;
+  const bar = came != null
+    ? el("div", { class: "next-bar" }, el("i", { style: "width:" + Math.min(100, Math.round((100 * came) / Math.max(coming, came, 1))) + "%" }))
+    : null;
+  return el(
+    "div",
+    { class: "next-staff" },
+    bar,
+    el(
+      "div",
+      { class: "next-staff-t" },
+      el("span", {}, t("aComing", { n: coming })),
+      came != null ? el("span", { class: "came" }, t("aCame", { n: came })) : null
+    )
   );
 }
 
