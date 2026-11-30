@@ -2374,11 +2374,10 @@ function nextStaff(it) {
 /* ---- Session stories: the circle at the foot of the Next Up band ----
    What the group says about this one session, as speech bubbles that pop up
    over the card one after another (STORY_MS each). They start a moment after
-   Home opens (STORY_START) and keep going round, all of them, for as long as
-   the card is on the screen — scrolled away or the app in the background,
-   they wait, and carry on when it is back. The first round starts at the
-   first one you have not seen. A tap on the circle starts again from the
-   top; the "+" on it opens a small box on the card to add one. Any member
+   Home opens (STORY_START) and go through all of them once, then stop;
+   scrolled away or the app in the background, they wait, and carry on when
+   the card is back. A tap on the circle plays them through once more; the
+   "+" on it opens a small box on the card to add one. Any member
    can; each shows for 24 hours (the Worker's rule, routes/comments.js). They
    are the comments table under a "slot:<id>:<date>" target, so there is no
    second store to keep in step. */
@@ -2426,7 +2425,7 @@ function storyRing(target) {
   plus.addEventListener("click", () => storyCompose(wrap, target, afterPost));
   function afterPost(list) {
     draw(list);
-    playFrom(rows.length - 1); // the one you posted first, then round again
+    playFrom(rows.length - 1); // just the one you posted
   }
 
   draw([]);
@@ -2437,9 +2436,7 @@ function storyRing(target) {
       // STORY_START from when the card was drawn, not from when the list came
       // back, so a slow answer does not add its wait on top.
       setTimeout(() => {
-        if (!wrap.isConnected || player) return;
-        const first = rows.findIndex((s) => s.at > storySeen(target));
-        playFrom(first >= 0 ? first : 0);
+        if (wrap.isConnected && !player) playFrom(0);
       }, Math.max(0, STORY_START - (Date.now() - born)));
     })
     .catch(() => {}); // no signal, or no table yet: the circle still lets you add one
@@ -2447,7 +2444,8 @@ function storyRing(target) {
 }
 
 /* The bubbles themselves: a layer over the card's picture, each story a
-   speech bubble with its tail towards the circle, round and round. Only
+   speech bubble with its tail towards the circle, from `from(n)` to the
+   last, once. Only
    while the card is at least partly on the screen and the app is in front:
    an IntersectionObserver and visibilitychange hold it, and both are let go
    once the card has gone from the page (Home redrawn, or another screen). A
@@ -2462,7 +2460,7 @@ function storyLoop(card, target, getRows, redraw) {
   }
   let i = 0;
   let timer = null;
-  let started = false;
+  let started = false; // a pass is under way, and has not reached the end
   let onScreen = true;
 
   const live = () => started && onScreen && !document.hidden;
@@ -2505,8 +2503,7 @@ function storyLoop(card, target, getRows, redraw) {
     timer = null;
     if (!alive() || !live()) return;
     const rows = getRows();
-    if (!rows.length) return clear();
-    if (i >= rows.length) i = 0;
+    if (i >= rows.length) { started = false; return clear(); } // the end of the pass
     const s = rows[i++];
     clear(true);
     const bubble = el(
