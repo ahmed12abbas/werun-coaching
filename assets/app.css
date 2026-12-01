@@ -858,9 +858,10 @@ button.loop-day:hover,button.loop-day:focus-visible{color:var(--ink,inherit)}
 .next-card :is(.next-day b,.next-title):lang(ar){
   font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;text-transform:none;letter-spacing:0}
 
-/* Top to bottom: "Next up", the day in the middle, and room at the foot. */
+/* Top to bottom: "Next up", the day in the middle, and the Hype circle at the
+   foot — the 9px under it sets it level with the buttons across the card. */
 .next-band{background:var(--nx-band);display:flex;flex-direction:column;align-items:center;gap:12px;
-  padding:16px 5px;text-align:center;container-type:inline-size;min-width:0}
+  padding:16px 5px 9px;text-align:center;container-type:inline-size;min-width:0}
 .next-day{display:grid;justify-items:center;gap:8px;margin-block:auto;width:100%;color:var(--nx-day)}
 .next-day .countdown{font-size:11.5px;line-height:1.2;color:var(--nx-kick);white-space:normal;justify-content:center}
 .next-day .countdown::before{background:#7CF3A0}
@@ -943,17 +944,16 @@ a.next-pill:hover{background:var(--brand-deep)}
 /* No picture: a dawn sky, peach low and lilac high, like the clip's. */
 .next-card.morning:not(.has-media) .next-stage{
   background:linear-gradient(180deg,#e9e4f7 0%,#f6e3ea 48%,#fbe2cf 100%)}
-.next-card.morning.has-media .next-stage::before{
-  background:linear-gradient(180deg,rgba(10,5,24,.32) 0%,rgba(10,5,24,0) 26%)}
-/* The extras sit on a white glass strip of their own here: dark words on a
-   bright morning photo need something under them. */
-.next-card.morning .next-info{background:var(--nx-glass);border-radius:14px;padding:9px 10px;text-shadow:none;
+/* Over a picture the extras are the night's own: small dark chips and white
+   words on the darkened foot of the photo, no panel. Only the bare dawn sky
+   needs a white strip under dark words. */
+.next-card.morning.has-media .next-info{--nx-glass:rgba(10,6,20,.62);--nx-ink:#fff}
+.next-card.morning:not(.has-media) .next-info{background:var(--nx-glass);border-radius:14px;padding:9px 10px;text-shadow:none;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.next-card.morning .next-step{background:color-mix(in srgb,var(--brand) 12%,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}
-.next-card.morning .next-pts bdi{color:var(--brand)}
-.next-card.morning .next-bar{background:color-mix(in srgb,var(--brand) 16%,transparent)}
-.next-card.morning .next-bar i{background:var(--brand)}
-.next-card.morning .next-staff-t .came{color:var(--brand)}
+.next-card.morning:not(.has-media) .next-step{background:color-mix(in srgb,var(--brand) 12%,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}
+.next-card.morning:not(.has-media) .next-pts bdi{color:var(--brand)}
+.next-card.morning:not(.has-media) .next-bar{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.next-card.morning:not(.has-media) .next-staff-t .came{color:var(--brand)}
 .next-card.morning .btn:not(.primary){box-shadow:0 6px 16px -8px rgba(20,18,28,.35)}
 .next-card.morning .btn[disabled]{color:#fff;background:color-mix(in srgb,var(--brand) 45%,#fff)}
 
@@ -978,25 +978,25 @@ a.next-pill:hover{background:var(--brand-deep)}
    The circle at the foot of the Next Up band: a ring in the club's colours
    while there is a story you have not seen, a quiet one once you have, and a
    dashed "+" while there are none. The small "+" on its corner writes one. */
-.story-wrap{position:relative;display:grid;justify-items:center;width:100%}
-.story-ring{display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:var(--nx-kick);
+.story-wrap{--sf:min(38px,60cqi);position:relative;display:grid;justify-items:center;width:100%}
+.story-ring{display:grid;justify-items:center;gap:3px;padding:0;border:0;background:none;color:var(--nx-kick);
   cursor:pointer;font:inherit;width:100%}
-.story-face{position:relative;width:min(54px,72cqi);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+.story-face{position:relative;width:var(--sf);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   border:2px dashed currentColor;opacity:.9}
 .story-wrap.has .story-face{border:0;padding:3px;opacity:1;background:rgba(255,255,255,.45)}
 .story-wrap.fresh .story-face{background:conic-gradient(from 210deg,#F6D33C,var(--brand),#ff5fa2,#F6D33C)}
 .next-card.morning .story-wrap.has:not(.fresh) .story-face{background:rgba(20,18,28,.16)}
 .story-face .avatar{width:100%;height:100%;box-shadow:0 0 0 2.5px var(--nx-band);animation:storyFace .4s cubic-bezier(.2,1.4,.4,1) backwards}
-.story-empty{font-size:26px;font-weight:300;line-height:1}
+.story-empty{font-size:20px;font-weight:300;line-height:1}
 .story-n{position:absolute;top:-4px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;
   border-radius:99px;background:var(--brand);color:#fff;font-family:inherit;font-size:11px;font-weight:800;
   line-height:19px;letter-spacing:0;box-shadow:0 0 0 2px var(--nx-band)}
-.story-label{font-size:11px;font-weight:700;line-height:1.2}
+.story-label{font-size:10px;font-weight:700;line-height:1.2}
 /* Only once there is somebody's face in the circle: before that the whole
    circle is the "+". A finger-sized target around a small badge. */
-.story-plus{display:none;position:absolute;top:calc(min(54px,72cqi) - 18px);inset-inline-start:calc(50% + min(54px,72cqi) / 2 - 16px);
-  width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--nx-band);background:var(--brand);color:#fff;
-  font:800 17px/1 var(--body);cursor:pointer;display:none;place-items:center}
+.story-plus{display:none;position:absolute;top:calc(var(--sf) - 15px);inset-inline-start:calc(50% + var(--sf) / 2 - 12px);
+  width:20px;height:20px;padding:0;border-radius:50%;border:2px solid var(--nx-band);background:var(--brand);color:#fff;
+  font:800 14px/1 var(--body);cursor:pointer;display:none;place-items:center}
 .story-plus::after{content:"";position:absolute;inset:-8px}
 .story-wrap.has .story-plus{display:grid}
 .story-ring:hover .story-face{transform:scale(1.04)}
