@@ -239,20 +239,23 @@ function photoField(article) {
     el("p", { class: "hint" }, "Shown above the article, in both languages."));
 }
 
-/* Who signs it, the same in both languages. Drawn from TIP_AUTHORS in
+/* Who signs it, the same in both languages, right under the preview where the
+   byline is. Every name is a button, all of them showing at once: a dropdown
+   at the top of the editor showed one name, out of sight of the byline it
+   changes, and read as no choice at all. Drawn from TIP_AUTHORS in
    js/tipfmt.js, so a coach added there turns up here with nothing else to do;
    an article from before there was a choice shows the default. */
 function authorField(article) {
   var current = article.author && TIP_AUTHORS[article.author] ? article.author : Object.keys(TIP_AUTHORS)[0];
-  var pick = el("select", { "aria-label": "Written by", onchange: function () {
-    article.author = pick.value; touch(); render();
-  } }, Object.keys(TIP_AUTHORS).map(function (k) {
-    return el("option", { value: k, selected: k === current }, TIP_AUTHORS[k].name.en);
-  }));
-  return el("div", { class: "f", style: "margin-bottom:14px" },
-    el("label", {}, "Written by"),
-    pick,
-    el("p", { class: "hint" }, "Signed under the article, with a link to their Instagram."));
+  return el("div", { class: "f", style: "margin:14px 0 0" },
+    el("label", { id: "who-label" }, "Written by"),
+    el("div", { class: "t-tabs t-who", role: "radiogroup", "aria-labelledby": "who-label" },
+      Object.keys(TIP_AUTHORS).map(function (k) {
+        return el("button", { type: "button", role: "radio", "aria-checked": k === current ? "true" : "false",
+          onclick: function () { if (k === current) return; article.author = k; touch(); render(); } },
+          TIP_AUTHORS[k].name.en);
+      })),
+    el("p", { class: "hint", style: "margin-top:-8px" }, "Signed under the article, with a link to their Instagram."));
 }
 
 /* ---------- the list ------------------------------------------------------
@@ -301,10 +304,10 @@ function articleLine(article, index) {
         onclick: function () { openLang = l[0]; render(); } }, l[1]);
     }));
   var editor = el("div", { class: "card t-editor" },
-    authorField(article),
     photoField(article),
     tabs,
     sideEditor(article, openLang, touch),
+    authorField(article),
     el("div", { class: "head", style: "margin:14px 0 0" },
       el("button", { class: "btn sm danger", type: "button", onclick: function () {
         if (!confirm("Delete “" + titleOf(article) + "”? This cannot be undone once you save.")) return;
