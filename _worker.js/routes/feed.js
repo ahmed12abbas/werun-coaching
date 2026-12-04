@@ -106,7 +106,7 @@ export const feed = withMember(async (request, env, user) => {
       // second — the same fallback /api/tips makes.
       tips = doc.articles
         .filter((a) => a && (a.feed || a.id === doc.liveId))
-        .map((a) => ({ id: a.id, created: a.created || a.updated, updated: a.updated, en: a.en, ar: a.ar, photo: a.photo || "" }))
+        .map((a) => ({ id: a.id, created: a.created || a.updated, updated: a.updated, en: a.en, ar: a.ar, photo: a.photo || "", author: a.author || "" }))
         .sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
     } catch (e) {
       /* the posts are the point; a missing article is not worth a 500 */

@@ -62,19 +62,35 @@ function tipRuns(text) {
 }
 
 /**
- * The coach's byline, shown under every article on all three surfaces.
+ * The coaches who sign the articles. Each article keeps the key of the one who
+ * wrote it (`author`), chosen in the editor; the first is the default, which is
+ * also who signed every article written before there was a choice.
  *
- * It lives here rather than in js/i18n.js because the two standalone pages
+ * They live here rather than in js/i18n.js because the two standalone pages
  * have no translation table to read from, and the editor's preview has to
- * show exactly what athletes will get. The credential stays in Latin in both
- * languages: it is the name of the qualification, not a phrase to translate.
+ * show exactly what athletes will get. Hadeel's credential stays in Latin in
+ * both languages: it is the name of the qualification, not a phrase to
+ * translate. The keys are repeated in _worker.js/routes/tips.js (AUTHORS),
+ * because there is no bundler to share one copy: a new coach goes in both.
  */
-var TIP_SIGN = {
-  url: "https://www.instagram.com/h__enroute/",
-  name: {
-    en: "C.Hadeel Ashour (UESCA certified running coach)",
-    ar: "ك. هديل عاشور (UESCA certified running coach)",
+var TIP_AUTHORS = {
+  hadeel: {
+    url: "https://www.instagram.com/h__enroute/",
+    name: {
+      en: "C.Hadeel Ashour (UESCA certified running coach)",
+      ar: "ك. هديل عاشور (UESCA certified running coach)",
+    },
   },
+  sarah: {
+    url: "https://www.instagram.com/sarahfarhoud/",
+    name: {
+      en: "C.Sarah Farhoud (We Run Founder)",
+      ar: "ك. سارة فرهود (مؤسِّسة We Run)",
+    },
+  },
+};
+
+var TIP_SIGN = {
   // An arrow rather than a platform logo: it says "this goes somewhere"
   // without stamping Instagram’s brand across the club’s own page. Mirrored
   // in RTL by the pages that render it.
@@ -84,7 +100,19 @@ var TIP_SIGN = {
     '<path d="M4 12h13M12 6l6 6-6 6"/></svg>',
 };
 
-/** The byline for a language, falling back to English. */
-function tipSignName(lang) {
-  return TIP_SIGN.name[lang] || TIP_SIGN.name.en;
+/** Who signs an article: its own author, or the default for one with none. */
+function tipAuthor(article) {
+  var key = article && article.author;
+  return TIP_AUTHORS[key] || TIP_AUTHORS.hadeel;
+}
+
+/** The byline for an article in a language, falling back to English. */
+function tipSignName(lang, article) {
+  var who = tipAuthor(article);
+  return who.name[lang] || who.name.en;
+}
+
+/** Where the byline goes. */
+function tipSignUrl(article) {
+  return tipAuthor(article).url;
 }

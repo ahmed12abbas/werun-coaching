@@ -44,15 +44,15 @@ function runs(text) {
 }
 
 /** The byline athletes see under every article. */
-function signatureNode(lang) {
+function signatureNode(lang, article) {
   var ic = el("span", { class: "sign-ic" });
   ic.innerHTML = TIP_SIGN.icon;
   var a = el("a", {
     class: "sign",
-    href: TIP_SIGN.url,
+    href: tipSignUrl(article),
     target: "_blank",
     rel: "noopener noreferrer"
-  }, ic, el("span", {}, tipSignName(lang)));
+  }, ic, el("span", {}, tipSignName(lang, article)));
   return el("div", { class: "sign-wrap" }, a);
 }
 
@@ -72,7 +72,7 @@ function tipSide(a, lang) {
       box.append(el("p", {}, runs(b.text)));
     }
   });
-  box.append(signatureNode(lang));
+  box.append(signatureNode(lang, a));
   return box;
 }
 

@@ -28,6 +28,12 @@ const IMG_PREFIX = "tip-img:";
 const IMG_ROUTE = "/api/tips/img";
 const cleanPhoto = (p) => (/^\/api\/tips\/img\?id=[a-f0-9]{32}$/.test(String(p || "")) ? String(p) : "");
 
+/* Who signs it. The same keys as TIP_AUTHORS in js/tipfmt.js, which holds the
+   names and links; anything else is the first, which is also who signed every
+   article saved before there was a choice. */
+const AUTHORS = ["hadeel", "sarah"];
+const cleanAuthor = (a) => (AUTHORS.includes(a) ? a : AUTHORS[0]);
+
 /** Trim one language's half of an article to something safe to store. */
 function cleanSide(side) {
   const s = objectIn(side);
@@ -60,6 +66,7 @@ function cleanArticle(raw, prev) {
     id: articleId(a),
     // On the club's news feed or not — nothing to do with which one is live.
     feed: !!a.feed,
+    author: cleanAuthor(a.author),
     // Articles written before this field existed fall back to their last known
     // edit, which is the closest thing to a posting date they have.
     created: (prev && (prev.created || prev.updated)) || now,
@@ -116,6 +123,7 @@ export async function tips(request, env) {
     en: live.en,
     ar: live.ar,
     photo: live.photo || "",
+    author: cleanAuthor(live.author),
   };
   if (!id) return json({ article: article });
 

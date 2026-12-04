@@ -4351,7 +4351,7 @@ function tipCard(tip) {
     el(
       "div",
       { class: "sign-wrap" },
-      el("a", { class: "sign", href: TIP_SIGN.url, target: "_blank", rel: "noopener noreferrer" }, tipSignName(I18N.lang))
+      el("a", { class: "sign", href: tipSignUrl(tip), target: "_blank", rel: "noopener noreferrer" }, tipSignName(I18N.lang, tip))
     )
     )
   );
@@ -4402,7 +4402,7 @@ function sharedItem(target) {
             // A post's title carries its link; a tip's has none.
             s.title ? tip.title || el("h2", { dir: "auto" }, s.title) : null,
             el("div", { class: "post-body", dir: "auto" }, written(s.body)),
-            isPost ? null : el("div", {}, el("a", { class: "sign", href: TIP_SIGN.url, target: "_blank", rel: "noopener noreferrer" }, tipSignName(I18N.lang))),
+            isPost ? null : el("div", {}, el("a", { class: "sign", href: tipSignUrl(tip), target: "_blank", rel: "noopener noreferrer" }, tipSignName(I18N.lang, tip))),
             d.comments ? el("button", { class: "linkish muted ig-more", type: "button", onclick: toLogin() }, t("aSharedComments", { n: d.comments })) : null,
             el("div", {}, published(tip.created || tip.updated)))),
         joinCard(toLogin)

@@ -100,17 +100,17 @@ function tipMark() {
  * The coach's byline, under every article. Opens in a new tab: an athlete
  * halfway through reading should not lose the session to Instagram.
  */
-function tipSignature(lang) {
+function tipSignature(lang, article) {
   return el(
     "a",
     {
       class: "cloud-sign",
-      href: TIP_SIGN.url,
+      href: tipSignUrl(article),
       target: "_blank",
       rel: "noopener noreferrer",
     },
     el("span", { class: "cloud-sign-ic", html: TIP_SIGN.icon }),
-    el("span", {}, tipSignName(lang))
+    el("span", {}, tipSignName(lang, article))
   );
 }
 
@@ -235,7 +235,7 @@ function tipsCorner() {
 
     // Rebuilt with the body so it follows the language toggle.
     sign.textContent = "";
-    sign.append(tipSignature(lang));
+    sign.append(tipSignature(lang, article));
   }
 
   /**

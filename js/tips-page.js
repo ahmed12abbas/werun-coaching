@@ -99,15 +99,15 @@ function runs(text) {
 }
 
 /** The byline athletes see under every article. */
-function signatureNode(lang) {
+function signatureNode(lang, article) {
   var ic = el("span", { class: "sign-ic" });
   ic.innerHTML = TIP_SIGN.icon;
   var a = el("a", {
     class: "sign",
-    href: TIP_SIGN.url,
+    href: tipSignUrl(article),
     target: "_blank",
     rel: "noopener noreferrer"
-  }, ic, el("span", {}, tipSignName(lang)));
+  }, ic, el("span", {}, tipSignName(lang, article)));
   return el("div", { class: "sign-wrap" }, a);
 }
 
@@ -197,7 +197,7 @@ function sideEditor(article, lang, onChange) {
     }
     nodes.forEach(function (n) { preview.append(n); });
     // Athletes always see the byline, so the preview shows it too.
-    preview.append(signatureNode(lang));
+    preview.append(signatureNode(lang, article));
   }
 
   var box = el("div", { class: "side" + (isAr ? " ar" : "") },
@@ -237,6 +237,22 @@ function photoField(article) {
         onclick: function () { article.photo = ""; touch(); render(); } }, "Remove photo") : null,
       msg),
     el("p", { class: "hint" }, "Shown above the article, in both languages."));
+}
+
+/* Who signs it, the same in both languages. Drawn from TIP_AUTHORS in
+   js/tipfmt.js, so a coach added there turns up here with nothing else to do;
+   an article from before there was a choice shows the default. */
+function authorField(article) {
+  var current = article.author && TIP_AUTHORS[article.author] ? article.author : Object.keys(TIP_AUTHORS)[0];
+  var pick = el("select", { "aria-label": "Written by", onchange: function () {
+    article.author = pick.value; touch(); render();
+  } }, Object.keys(TIP_AUTHORS).map(function (k) {
+    return el("option", { value: k, selected: k === current }, TIP_AUTHORS[k].name.en);
+  }));
+  return el("div", { class: "f", style: "margin-bottom:14px" },
+    el("label", {}, "Written by"),
+    pick,
+    el("p", { class: "hint" }, "Signed under the article, with a link to their Instagram."));
 }
 
 /* ---------- the list ------------------------------------------------------
@@ -285,6 +301,7 @@ function articleLine(article, index) {
         onclick: function () { openLang = l[0]; render(); } }, l[1]);
     }));
   var editor = el("div", { class: "card t-editor" },
+    authorField(article),
     photoField(article),
     tabs,
     sideEditor(article, openLang, touch),
