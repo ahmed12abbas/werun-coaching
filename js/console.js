@@ -381,6 +381,19 @@ function qrScreen(session) {
    `rerender` is the page redrawing itself from what it already has: neither
    toggle refetches anything. */
 function consoleTools(rerender) {
+  var lang = el("button", {
+    class: "tool text",
+    title: t("langLabel"),
+    "aria-label": t("langLabel"),
+    onclick: function () { I18N.toggle(); rerender(); }
+  }, t("langShort"));
+
+  return el("div", { class: "brand-tools" }, themeTool(rerender), lang);
+}
+
+/* The light switch alone, for /admin, which is English and so has no
+   language switch beside it. `after` redraws whatever shows the button. */
+function themeTool(after) {
   var dark = Theme.current() === "dark";
   var moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -394,18 +407,10 @@ function consoleTools(rerender) {
     class: "tool",
     title: dark ? t("themeLight") : t("themeDark"),
     "aria-label": dark ? t("themeLight") : t("themeDark"),
-    onclick: function () { Theme.toggle(); rerender(); }
+    onclick: function () { Theme.toggle(); after(); }
   });
   light.innerHTML = dark ? sun : moon;
-
-  var lang = el("button", {
-    class: "tool text",
-    title: t("langLabel"),
-    "aria-label": t("langLabel"),
-    onclick: function () { I18N.toggle(); rerender(); }
-  }, t("langShort"));
-
-  return el("div", { class: "brand-tools" }, light, lang);
+  return light;
 }
 
 /* ---- the dashboard ----

@@ -7,6 +7,18 @@
    language the athlete app opens in. */
 I18N.lang = "en";
 
+/* The light switch in the corner of the heading. English only, so no
+   language switch beside it. Redrawn on its own when pressed: the theme is CSS
+   and nothing else on the page needs to know. */
+function adminTools() {
+  var head = document.getElementById("head");
+  if (!head) return;
+  var old = head.querySelector(".brand-tools");
+  if (old) old.remove();
+  head.append(el("div", { class: "brand-tools" }, themeTool(adminTools)));
+}
+adminTools();
+
 function load(pw) {
   // Set first so api() carries it; cleared again if it turns out to be wrong.
   var had = password;

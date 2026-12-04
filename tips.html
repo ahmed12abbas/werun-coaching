@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#8851F4">
 <!-- "only light" forbids Android auto-dark from repainting the page: it greyed out the check-in code on Sami's phone (14 Sep). The dark theme is our own CSS. -->
 <meta name="color-scheme" content="only light">
-<!-- The theme chosen in the app or on /coach, before anything paints. This
-     page has no toggle of its own, and without this it followed the phone. -->
+<!-- The theme chosen here, in the app or on /coach, before anything paints.
+     Without this the page followed the phone until the script ran. -->
 <script src="js/early.js?v=af0c0ac7"></script>
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/fonts.css?v=dfd2907d">
@@ -103,8 +103,9 @@ a{color:var(--brand)}
 .sign:hover{text-decoration:underline}
 .sign-ic{display:inline-flex;flex:none}
 .sign svg{width:16px;height:16px;display:block}
-/* The arrow points the way the language reads. */
-[dir="rtl"] .sign svg{transform:scaleX(-1)}
+/* The arrow points the way the article's language reads -- the preview's
+   own direction, not the page's, now that the page itself can be Arabic. */
+.sign svg:dir(rtl){transform:scaleX(-1)}
 .prev .cap{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
   color:var(--muted);margin-bottom:8px}
 /* The photo button is a <label> round a hidden file input, so the caption
@@ -122,12 +123,20 @@ a{color:var(--brand)}
 .bar .msg{flex:1 1 140px;font-size:13.5px}
 footer{margin-top:30px;font-size:13px;color:var(--muted)}
 
-/* The header, as /coach has it: a way back, and the title. */
+/* The header, as /coach has it: a way back, the title, and the light and
+   language switches. */
 .t-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.t-head h1{margin:0}
-.tool{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--card);
-  border:1px solid var(--line);color:var(--fg);text-decoration:none}
+.t-head h1{margin:0;flex:1 1 auto}
+.t-head h1:lang(ar){font-family:"Cairo",var(--body);text-transform:none;font-size:30px}
+.brand-tools{display:flex;gap:8px;flex:none}
+.tool{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border-radius:50%;background:var(--card);
+  border:1px solid var(--line);color:var(--fg);text-decoration:none;cursor:pointer;font:inherit}
 .tool svg{width:18px;height:18px}
+.tool.text{font-family:var(--display);font-size:16px;font-weight:600}
+[dir="rtl"] .tool.text{font-size:13px}
+[dir="rtl"] .tool.back svg{transform:scaleX(-1)}
+h2:lang(ar),.prev h3:lang(ar){font-family:"Cairo",var(--body);text-transform:none}
+label:lang(ar),.badge:lang(ar),.prev .cap:lang(ar){letter-spacing:0}
 /* The list: one line an article, tapped open for its editor. */
 .t-top{display:flex;align-items:center;gap:12px;margin-top:18px}
 .t-list{display:grid;gap:10px;margin-top:14px}
@@ -154,6 +163,8 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
   background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .tgl input:checked{background:var(--brand)}
 .tgl input:checked::before{transform:translateX(16px)}
+[dir="rtl"] .tgl input::before{left:auto;right:3px}
+[dir="rtl"] .tgl input:checked::before{transform:translateX(-16px)}
 .tgl input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:560px){
   .t-row{flex-wrap:wrap}
@@ -165,21 +176,19 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 </head>
 <body>
 <div class="wrap">
-  <div class="t-head">
-    <a class="tool back" href="/admin" title="Back to the console" aria-label="Back to the console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <h1>Coach Tips</h1>
-  </div>
-  <p class="muted small" style="margin:0">
-    What athletes read when they tap the logo beside the session. The one marked <b>Live</b> is the one they see;
-    any marked <b>News</b> also show on the News tab.
-  </p>
+  <!-- The heading, the line under it and the footer are drawn by
+       js/tips-page.js (chrome()), because all three change language. -->
+  <div class="t-head" id="head"></div>
+  <p class="muted small" id="intro" style="margin:0"></p>
   <div id="app"></div>
-  <footer>WE RUN Coaching · <a href="/admin">back to admin</a></footer>
+  <footer id="foot"></footer>
 </div>
 
+<script src="js/i18n.js?v=1fd7413e"></script>
+
 <script src="js/sfx.js?v=7b9bd8c9"></script>
-<script src="js/tipfmt.js?v=9b628e9d"></script>
+<script src="js/tipfmt.js?v=87a6cf2d"></script>
 <script src="js/shrink.js?v=6a2c4ccc"></script>
-<script src="js/tips-page.js?v=2e2f2dbc"></script>
+<script src="js/tips-page.js?v=5184c4a8"></script>
 </body>
 </html>

@@ -8,16 +8,16 @@
 <meta name="theme-color" content="#8851F4">
 <!-- "only light" forbids Android auto-dark from repainting the page: it greyed out the check-in code on Sami's phone (14 Sep). The dark theme is our own CSS. -->
 <meta name="color-scheme" content="only light">
-<!-- The theme chosen in the app or on /coach, before anything paints. This
-     page has no toggle of its own, and without this it followed the phone. -->
+<!-- The theme chosen here, in the app or on /coach, before anything paints.
+     Without this the page followed the phone until the script ran. -->
 <script src="js/early.js?v=af0c0ac7"></script>
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/fonts.css?v=dfd2907d">
-<link rel="stylesheet" href="assets/console.css?v=943ef26c">
+<link rel="stylesheet" href="assets/console.css?v=9ab6bae0">
 </head>
 <body class="admin">
 <div class="wrap">
-  <h1>Coach console</h1>
+  <div class="conhead" id="head"><h1>Coach console</h1></div>
   <p class="muted small" style="margin:0">
     Everything the club runs on: this week's sessions and the code for the
     track, the news, who has joined, what they said, and the switches.
@@ -26,14 +26,14 @@
   <footer>WE RUN Coaching · <a href="/app.html">back to the app</a></footer>
 </div>
 
-<script src="js/i18n.js?v=63bc8427"></script>
+<script src="js/i18n.js?v=1fd7413e"></script>
 <script src="js/model.js?v=97a5cd01"></script>
 <script src="js/qr.js?v=814df91c"></script>
 <script src="js/sfx.js?v=7b9bd8c9"></script>
-<script src="js/console.js?v=2dba6066"></script>
-<script src="js/tipfmt.js?v=9b628e9d"></script>
+<script src="js/console.js?v=0eb5baca"></script>
+<script src="js/tipfmt.js?v=87a6cf2d"></script>
 <script src="js/shrink.js?v=6a2c4ccc"></script>
 <script src="js/about.js?v=941d9871"></script>
-<script src="js/admin-page.js?v=28ae5a7c"></script>
+<script src="js/admin-page.js?v=f9228fa6"></script>
 </body>
 </html>

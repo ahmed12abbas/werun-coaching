@@ -68,9 +68,9 @@ function tipRuns(text) {
  *
  * They live here rather than in js/i18n.js because the two standalone pages
  * have no translation table to read from, and the editor's preview has to
- * show exactly what athletes will get. Hadeel's credential stays in Latin in
- * both languages: it is the name of the qualification, not a phrase to
- * translate. The keys are repeated in _worker.js/routes/tips.js (AUTHORS),
+ * show exactly what athletes will get. Both titles stay in English in the
+ * Arabic byline (Hadeel's qualification, Sarah's "We Run Founder"), as the
+ * coaches asked. The keys are repeated in _worker.js/routes/tips.js (AUTHORS),
  * because there is no bundler to share one copy: a new coach goes in both.
  */
 var TIP_AUTHORS = {
@@ -85,7 +85,7 @@ var TIP_AUTHORS = {
     url: "https://www.instagram.com/sarahfarhoud/",
     name: {
       en: "C.Sarah Farhoud (We Run Founder)",
-      ar: "ك. سارة فرهود (مؤسِّسة We Run)",
+      ar: "ك. سارة فرهود (We Run Founder)",
     },
   },
 };
