@@ -509,13 +509,14 @@ function athletesCard(stats, week) {
     bars, detail);
 }
 
-/* Every week as a circle filled to its share of the best week, newest first.
-   Tapping one shows that week's sessions under the row. */
+/* The last eight weeks as bars, oldest to newest, drawn like this week's
+   days above it so the two cards read the same way. Tapping a week lists its
+   sessions, a day and a count a line; the newest is open to start. */
 function weeksCard(weeks) {
-  weeks = weeks.slice(0, 12);
+  weeks = weeks.slice(0, 8).reverse();
   var peak = Math.max.apply(null, weeks.map(function (w) { return w.total; }).concat(1));
-  var row = el("div", { class: "rings" });
-  var detail = el("div", { class: "ring-detail" });
+  var bars = el("div", { class: "daybars", style: "grid-template-columns:repeat(" + weeks.length + ",minmax(0,1fr))" });
+  var detail = el("div", { class: "day-detail" });
   var buttons = [];
 
   function pick(i) {
@@ -523,24 +524,26 @@ function weeksCard(weeks) {
     var w = weeks[i];
     detail.textContent = "";
     detail.append(el("h3", {}, t("cWeekOfN", { date: dayStamp(w.start), n: w.total })));
-    var chips = el("div", { class: "ring-chips" });
+    if (!w.sessions.length) return detail.append(el("p", { class: "muted small", style: "margin:0" }, t("cNoSessionsDay")));
     w.sessions.slice().sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; }).forEach(function (s) {
-      chips.append(el("span", { class: "sess-chip", dir: "auto" }, s.name + " · " + (s.came || 0)));
+      var wd = new Date(s.date + "T00:00:00").toLocaleDateString(consoleLocale(), { weekday: "short" });
+      detail.append(el("div", { class: "dd-row" },
+        el("span", { dir: "auto" }, el("span", { class: "muted" }, wd + " · "), s.name),
+        el("b", {}, String(s.came || 0))));
     });
-    detail.append(chips);
   }
 
   weeks.forEach(function (w, i) {
-    var b = el("button", { type: "button", class: "ring-btn", style: "--p:" + Math.round((w.total / peak) * 100),
-      "aria-label": dayStamp(w.start) + ": " + w.total },
-      el("span", { class: "ring" }, el("b", {}, String(w.total))),
-      el("span", { class: "ring-d" }, dayStamp(w.start)));
+    var b = el("button", { type: "button", class: "dbar", "aria-label": dayStamp(w.start) + ": " + w.total },
+      el("span", { class: "dbar-n" }, String(w.total)),
+      el("span", { class: "dbar-col" }, el("i", { style: "height:" + Math.round((w.total / peak) * 100) + "%" })),
+      el("span", { class: "dbar-d" }, new Date(w.start + "T00:00:00").toLocaleDateString(consoleLocale(), { day: "numeric", month: "numeric" })));
     b.addEventListener("click", function () { pick(i); });
     buttons.push(b);
-    row.append(b);
+    bars.append(b);
   });
-  pick(0);
-  return el("div", { class: "card" }, el("h2", {}, t("cEveryWeek")), row, detail);
+  pick(weeks.length - 1);
+  return el("div", { class: "card" }, el("h2", {}, t("cEveryWeek")), bars, detail);
 }
 
 /* ---- folding the page up ----

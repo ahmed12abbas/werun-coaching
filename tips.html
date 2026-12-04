@@ -136,6 +136,11 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 [dir="rtl"] .tool.text{font-size:13px}
 [dir="rtl"] .tool.back svg{transform:scaleX(-1)}
 h2:lang(ar),.prev h3:lang(ar){font-family:"Cairo",var(--body);text-transform:none}
+/* Arabic in the app's Cairo: the whole page in Arabic, and the Arabic side of
+   an article (its fields and preview go rtl) on the English page. */
+[dir="rtl"],[lang="ar"]{font-family:var(--body);
+  --display:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --body:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}
 label:lang(ar),.badge:lang(ar),.prev .cap:lang(ar){letter-spacing:0}
 /* The list: one line an article, tapped open for its editor. */
 .t-top{display:flex;align-items:center;gap:12px;margin-top:18px}
