@@ -2464,7 +2464,7 @@ function storyRing(target) {
     if (last) {
       face.append(avatarNode(who.avatar, who.name, "sm"));
       if (rows.length > 1) face.append(el("span", { class: "story-n num" }, String(rows.length)));
-    } else face.append(el("span", { class: "story-empty", "aria-hidden": "true" }, "+"));
+    } else face.append(el("span", { class: "story-empty", "aria-hidden": "true" }));
     label.textContent = last ? t("aStories") : t("aStoryAdd");
     wrap.classList.toggle("has", !!last);
     wrap.classList.toggle("fresh", !!last && last.at > storySeen(target));
