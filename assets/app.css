@@ -947,7 +947,7 @@ a.next-pill:hover{background:var(--brand-deep)}
 /* Over a picture the extras are the night's own: small dark chips and white
    words on the darkened foot of the photo, no panel. Only the bare dawn sky
    needs a white strip under dark words. */
-.next-card.morning.has-media .next-info{--nx-glass:rgba(10,6,20,.62);--nx-ink:#fff}
+.next-card.morning.has-media .next-info{--nx-glass:rgba(10,6,20,.12);--nx-ink:#fff}
 .next-card.morning:not(.has-media) .next-info{background:var(--nx-glass);border-radius:14px;padding:9px 10px;text-shadow:none;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .next-card.morning:not(.has-media) .next-step{background:color-mix(in srgb,var(--brand) 12%,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -956,6 +956,19 @@ a.next-pill:hover{background:var(--brand-deep)}
 .next-card.morning:not(.has-media) .next-staff-t .came{color:var(--brand)}
 .next-card.morning .btn:not(.primary){box-shadow:0 6px 16px -8px rgba(20,18,28,.35)}
 .next-card.morning .btn[disabled]{color:#fff;background:color-mix(in srgb,var(--brand) 45%,#fff)}
+
+/* Over a picture, morning and night alike, every shade on the card is 88%
+   see-through so the photo carries it: the glass box, the clock, the chips and
+   the two buttons. At that strength the morning's white glass no longer holds
+   dark words up, so they turn white with a shadow, as its chips already do.
+   The purple place pill and an open Check in stay solid — they are the marks. */
+.next-card.has-media{--nx-glass:rgba(10,6,20,.12);--nx-clock:rgba(10,6,20,.12)}
+.next-card.morning.has-media{--nx-glass:rgba(255,255,255,.12);--nx-clock:rgba(18,14,24,.12);--nx-ink:#fff}
+.next-card.has-media .next-title{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.next-card.has-media .next-clock{text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.next-card.has-media .btn:not(.primary){background:rgba(255,255,255,.12);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.next-card.has-media .btn[disabled]{background:color-mix(in srgb,var(--brand) 12%,transparent);color:#fff;
+  text-shadow:0 1px 6px rgba(0,0,0,.5)}
 
 /* In, as the clip builds: the glass box, then the place drops onto it, the
    title, the time from the side, and the day in the band; the rest a beat after. */
