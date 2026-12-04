@@ -1251,6 +1251,14 @@ function sessionsCard() {
    group reads in both and a notice that exists in only one is a notice half
    the club misses. Publishing is a date rather than a flag, so "post it now"
    and "post it Sunday morning" are the same button with a different value. */
+/* "3 likes · 2 comments · 1 share" — zeros included, so a post nobody has
+   touched says so rather than saying nothing. */
+function newsCounts(s) {
+  s = s || {};
+  var one = function (n, word) { n = n || 0; return n + " " + word + (n === 1 ? "" : "s"); };
+  return [one(s.likes, "like"), one(s.comments, "comment"), one(s.shares, "share")].join(" · ");
+}
+
 function feedCard() {
   var card = el("div", { class: "card" },
     el("div", { class: "tiphead" }, el("h2", {}, "Club news")));
@@ -1413,6 +1421,7 @@ function feedCard() {
         "Nothing written yet. Whatever you post here shows on the News tab of the app."));
       return;
     }
+    var stats = (d && d.stats) || {};
     posts.forEach(function (p) {
       var out = !!p.published_at && new Date(p.published_at) <= new Date();
       var ahead = !!p.published_at && new Date(p.published_at) > new Date();
@@ -1421,7 +1430,9 @@ function feedCard() {
         el("b", { dir: "auto" }, p.title_en || p.title_ar || "Untitled",
           p.pinned ? el("span", { class: "badge" }, "Pinned") : null,
           p.popup ? el("span", { class: "badge" }, "Pop-up") : null),
-        el("span", {}, stamp(p.published_at || p.updated_at) || ""));
+        el("span", {}, stamp(p.published_at || p.updated_at) || ""),
+        // The same line /tips shows under each article, for a post that is out.
+        out ? el("span", { class: "n-stats" }, newsCounts(stats[p.id])) : null);
       var row = el("div", { class: "s-row" + (out ? " live" : "") },
         el("span", { class: "n-state " + (out ? "live" : ahead ? "soon" : "draft") }, out ? "Live" : ahead ? "Scheduled" : "Draft"),
         what, extra);

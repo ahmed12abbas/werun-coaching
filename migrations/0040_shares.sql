@@ -6,8 +6,9 @@
 -- grow past members times articles however often a button is pressed. The
 -- count is a COUNT(*) over rows, never a stored total.
 --
--- `target` is "tip:<id>", the same shape the reactions and comments use; the
--- articles live in KV, so there is nothing for a foreign key to point at.
+-- `target` is "tip:<id>" or "post:<id>", the same shape the reactions and
+-- comments use, for the reason 0017 gives: articles live in KV and posts in
+-- D1, so there is no one table for a foreign key to point at.
 CREATE TABLE shares (
   target  TEXT NOT NULL,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

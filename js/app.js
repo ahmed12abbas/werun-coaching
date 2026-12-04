@@ -4320,11 +4320,12 @@ async function sharePost(target, words) {
   countShare(target);
 }
 
-/* An article passed on, counted for the coach's list on /tips. Quietly: a
-   visitor reading a shared link is not logged in and is refused, and a share
-   that did not get counted is nothing the sharer needs to hear about. */
+/* An article or a news post passed on, counted for the lists on /tips and
+   /admin. Quietly: a visitor reading a shared link is not logged in and is
+   refused, and a share that did not get counted is nothing the sharer needs
+   to hear about. */
 function countShare(target) {
-  if (/^tip:/.test(target)) API.post("/api/shares", { target: target }).catch(() => {});
+  if (/^(tip|post):/.test(target)) API.post("/api/shares", { target: target }).catch(() => {});
 }
 
 /* The live article, shown here as well as beside the session — the same

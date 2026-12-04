@@ -1,7 +1,9 @@
-/* An article passed on from the app: POST /api/shares { target: "tip:<id>" }.
+/* An article or a news post passed on from the app:
+   POST /api/shares { target: "tip:<id>" | "post:<id>" }.
 
    Sent by the page after the phone's share sheet (or the copied link) went
-   through, and only so /tips can count it — nothing a member sees changes.
+   through, and only so /tips and /admin's Club news can count it — nothing a
+   member sees changes.
    One row per member per article (migrations/0040_shares.sql), so pressing
    share ten times is one share, and the table is bounded by members times
    articles. Members only: a visitor reading a shared link has no id to count
@@ -12,7 +14,7 @@ import { tooOften } from "../lib/limit.js";
 import { withMember, nowISO } from "../lib/auth.js";
 import { targetExists } from "./comments.js";
 
-const TARGET = /^tip:[A-Za-z0-9_-]{1,64}$/;
+const TARGET = /^(tip|post):[A-Za-z0-9_-]{1,64}$/;
 
 export const shares = withMember(async (request, env, user) => {
   if (env.DB && (await tooOften(env.DB, "sh", user.id, 20, 60))) return json({ error: "too-often" }, 429);

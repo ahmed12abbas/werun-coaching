@@ -111,7 +111,7 @@ node tools/smoke-delete.js     # a member deleting their own account, and staff 
 node tools/smoke-resets.js     # a coach's reset QR only for a reset asked from the athlete's own phone
 node tools/smoke-calendar.js   # the watch calendar feed: a signed link, and nobody else's
 node tools/smoke-comments.js   # comments under the news: members only, the author's or an admin's to delete
-node tools/smoke-shares.js     # the likes/comments/shares beside each article on /tips
+node tools/smoke-shares.js     # the likes/comments/shares beside each article on /tips and each post in /admin's Club news
 node tools/intervals-test.mjs  # Intervals.icu's real token answer: athlete.id, no refresh, no expiry
 node tools/intervals-text-test.js # a session as Intervals.icu workout text: warm up, reps, rest, cool down
 node tools/seed-schedule.js    # writes the club's ten standing sessions

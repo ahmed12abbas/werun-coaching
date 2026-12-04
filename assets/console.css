@@ -524,6 +524,7 @@ body.admin .s-at span{font-size:13px;font-weight:700}
 body.admin .s-what{flex:1 1 0;min-width:0;cursor:pointer}
 body.admin .s-what b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:650}
 body.admin .s-what > span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.admin .s-what > .n-stats{margin-top:2px;font-size:12.5px;font-weight:650}
 body.admin .s-extra{display:none;flex:1 1 100%;flex-direction:column;gap:8px}
 body.admin .s-row.open .s-extra{display:flex}
 body.admin .s-extra .acts{display:flex;gap:6px}

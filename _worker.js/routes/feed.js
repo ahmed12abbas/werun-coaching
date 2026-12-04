@@ -237,16 +237,48 @@ async function savePost(body, env) {
   if (f.error) return json({ error: f.error }, 400);
   const id = savedId(post);
   const failed = id ? await updatePost(env, id, f, has) : await insertPost(env, f, has);
-  return failed || json({ posts: await listAll(env) });
+  return failed || editorAnswer(env);
 }
 
 async function deletePost(body, env) {
   await env.DB.prepare("DELETE FROM posts WHERE id = ?").bind(String(body.id || "")).run();
-  return json({ posts: await listAll(env) });
+  return editorAnswer(env);
 }
 
 async function listPosts(body, env) {
-  return json({ posts: await listAll(env) });
+  return editorAnswer(env);
+}
+
+/* What the editor draws: every post, and its likes, comments and shares. */
+async function editorAnswer(env) {
+  const [posts, stats] = await Promise.all([listAll(env), postStats(env)]);
+  return json({ posts: posts, stats: stats });
+}
+
+/* Likes, comments and shares per post id, for the rows in /admin's Club news.
+   By prefix rather than by a list of ids: the editor lists up to MAX.posts,
+   more than D1 will bind in one IN (…). Each table is read on its own and
+   allowed to be missing — shares (0040) arrives after the code, as always. */
+async function postStats(env) {
+  const counted = async (table) => {
+    try {
+      const rows = await env.DB.prepare(
+        "SELECT target, COUNT(*) AS n FROM " + table + " WHERE target LIKE 'post:%' GROUP BY target"
+      ).all();
+      const out = {};
+      for (const r of rows.results || []) out[r.target.slice(5)] = r.n;
+      return out;
+    } catch (e) {
+      console.error("feed: no " + table + " to count (" + (e && e.message) + ")");
+      return {};
+    }
+  };
+  const [likes, comments, shares] = await Promise.all(["reactions", "comments", "shares"].map(counted));
+  const out = {};
+  for (const id of new Set([...Object.keys(likes), ...Object.keys(comments), ...Object.keys(shares)])) {
+    out[id] = { likes: likes[id] || 0, comments: comments[id] || 0, shares: shares[id] || 0 };
+  }
+  return out;
 }
 
 function uploadPhoto(body, env) {
