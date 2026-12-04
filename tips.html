@@ -137,6 +137,9 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 .t-what{flex:1 1 0;min-width:0;cursor:pointer}
 .t-what b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-side{flex:none;display:flex;align-items:center;gap:10px}
+/* Likes · comments · shares, between the title and the buttons. */
+.t-stats{flex:none;display:flex;gap:6px;font-size:12.5px;font-weight:650;color:var(--muted);white-space:nowrap}
+.t-stats span+span::before{content:"·";margin-inline-end:6px}
 .t-editor{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
 .t-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .t-tabs button{padding:9px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
@@ -154,6 +157,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 .tgl input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:560px){
   .t-row{flex-wrap:wrap}
+  .t-stats{flex:1 1 100%}
   .t-side{flex:1 1 100%;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){.tgl input,.tgl input::before{transition:none}}
@@ -170,12 +174,12 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
     any marked <b>News</b> also show on the News tab.
   </p>
   <div id="app"></div>
-  <footer>WE RUN Coaching · <a href="/">back to the builder</a></footer>
+  <footer>WE RUN Coaching · <a href="/admin">back to admin</a></footer>
 </div>
 
 <script src="js/sfx.js?v=7b9bd8c9"></script>
 <script src="js/tipfmt.js?v=9b628e9d"></script>
 <script src="js/shrink.js?v=6a2c4ccc"></script>
-<script src="js/tips-page.js?v=d1a1b6da"></script>
+<script src="js/tips-page.js?v=2e2f2dbc"></script>
 </body>
 </html>

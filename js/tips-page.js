@@ -8,6 +8,10 @@ var password = null;
 
 var state = { liveId: null, articles: [] };
 var dirty = false;
+/* Likes, comments and shares per article id, as the Worker counted them when
+   the editor opened. Kept apart from state: a save answers with the articles
+   only, and the counts do not change because the words did. */
+var stats = {};
 
 function el(tag, attrs) {
   var n = document.createElement(tag);
@@ -64,6 +68,7 @@ function renderLogin(message) {
       .then(function (data) {
         password = input.value;
         state = { liveId: data.liveId || null, articles: data.articles || [] };
+        stats = data.stats || {};
         dirty = false;
         render(data.warning === "no-store" ? "warn-no-store" : null);
       })
@@ -271,6 +276,27 @@ function titleOf(a) {
   return (a.en && a.en.title) || (a.ar && a.ar.title) || "Untitled article";
 }
 
+var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/* Seven days from when it was posted. One not saved yet has no posting date
+   and is being written now, so it counts. */
+function inFirstWeek(a) {
+  var posted = Date.parse(a.created || a.updated || "");
+  return isNaN(posted) || Date.now() - posted < WEEK_MS;
+}
+
+/* "3 likes · 2 comments · 1 share", from the counts the editor opened with.
+   Nothing for an article not saved yet: nobody has seen it. */
+function counts(a) {
+  var s = stats[a.id];
+  if (!s) return null;
+  var one = function (n, word) { return n + " " + word + (n === 1 ? "" : "s"); };
+  return el("div", { class: "t-stats", title: "Likes, comments and shares from the app" },
+    el("span", {}, one(s.likes, "like")),
+    el("span", {}, one(s.comments, "comment")),
+    el("span", {}, one(s.shares, "share")));
+}
+
 function articleLine(article, index) {
   var isLive = state.liveId === article.id;
   var open = openId === article.id;
@@ -289,7 +315,11 @@ function articleLine(article, index) {
 
   var line = el("div", { class: "t-row" + (isLive ? " live" : "") + (open ? " open" : "") },
     what,
+    counts(article),
     el("div", { class: "t-side" },
+      // A plain way in for the week an article is new, when a typo is most
+      // likely to be spotted. Past that the title still opens it.
+      inFirstWeek(article) ? el("button", { class: "btn sm", type: "button", onclick: flip }, open ? "Close" : "Edit") : null,
       isLive ? el("span", { class: "badge" }, "Live")
         : el("button", { class: "btn sm", type: "button", onclick: function () { state.liveId = article.id; touch(); render(); } }, "Make live"),
       el("label", { class: "tgl", title: "In the news feed" }, el("span", {}, "News"), inFeed)));
@@ -434,6 +464,7 @@ window.addEventListener("beforeunload", function (e) {
    that before asking for a password. */
 post({}).then(function (data) {
   state = { liveId: data.liveId || null, articles: data.articles || [] };
+  stats = data.stats || {};
   dirty = false;
   render(data.warning === "no-store" ? "warn-no-store" : null);
 })["catch"](function () { renderLogin(null); });

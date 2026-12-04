@@ -16,6 +16,7 @@ import { TIPS_KEY, readTips } from "../lib/kv.js";
 import { storePhoto, servePhoto } from "../lib/photos.js";
 import { reactionsFor } from "./reactions.js";
 import { commentCounts } from "./comments.js";
+import { shareCounts } from "./shares.js";
 
 /* Bounds on what the editor may store. Generous for a coach writing a few
    paragraphs, small enough that one KV value cannot grow into the value size
@@ -186,9 +187,32 @@ export async function tipsAdmin(request, env) {
   // No `save` key means "just let me in and show me what is there".
   if (!body.save || typeof body.save !== "object") {
     const doc = await readTips(env.STATS);
-    return json({ liveId: doc.liveId, articles: doc.articles });
+    return json({ liveId: doc.liveId, articles: doc.articles, stats: await articleStats(env, doc.articles) });
   }
   return saveTips(env, body.save);
+}
+
+/* Likes, comments and shares for each article, keyed by its id, for the rows
+   in the editor's list. Three grouped reads for the lot, whatever the number
+   of articles (at most TIP_MAX.articles, inside D1's limit on bound values). */
+async function articleStats(env, articles) {
+  const ids = articles.map((a) => a && a.id).filter(Boolean);
+  const targets = ids.map((id) => "tip:" + id);
+  const [faces, said, shared] = await Promise.all([
+    reactionsFor(env, { id: "" }, targets),
+    commentCounts(env, targets),
+    shareCounts(env, targets),
+  ]);
+  const out = {};
+  for (const id of ids) {
+    const t = "tip:" + id;
+    out[id] = {
+      likes: Object.values(faces.counts[t] || {}).reduce((a, b) => a + b, 0),
+      comments: said[t] || 0,
+      shares: shared[t] || 0,
+    };
+  }
+  return out;
 }
 
 /* Staff are let straight in; anybody else needs one of the two passwords,

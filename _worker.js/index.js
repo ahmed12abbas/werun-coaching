@@ -44,6 +44,7 @@
      GET  /api/feed/img?id=     — a photo uploaded for a post
      GET  /api/post?id=         — one published post, for a shared link (no login)
      POST /api/comments         — the thread under a post or article (logged in)
+     POST /api/shares           — "I shared this article", counted for /tips (logged in)
      GET  /api/store            — what is for sale, and my orders     (logged in)
      GET  /api/store/order?id=  — one of my orders                    (logged in)
      POST /api/store/checkout   — start a payment on Stripe's page    (logged in)
@@ -142,6 +143,7 @@ import { signups } from "./routes/signups.js";
 import { push, pushNext } from "./routes/push.js";
 import { reactions } from "./routes/reactions.js";
 import { comments } from "./routes/comments.js";
+import { shares } from "./routes/shares.js";
 import { strava, stravaCallback } from "./routes/strava.js";
 import { coros, corosCallback } from "./routes/coros.js";
 import { intervals, intervalsCallback } from "./routes/intervals.js";
@@ -188,6 +190,7 @@ const POST = {
   "/api/push": push,
   "/api/reactions": reactions,
   "/api/comments": comments,
+  "/api/shares": shares,
   "/api/strava": strava,
   "/api/coros": coros,
   "/api/intervals": intervals,

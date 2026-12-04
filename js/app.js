@@ -4310,12 +4310,21 @@ async function sharePost(target, words) {
   if (navigator.share) {
     try {
       await navigator.share({ title: words.title || "WE RUN", url: url });
+      countShare(target);
       return;
     } catch (e) {
       if (e && e.name === "AbortError") return;
     }
   }
   copyText(url, t("linkCopied"));
+  countShare(target);
+}
+
+/* An article passed on, counted for the coach's list on /tips. Quietly: a
+   visitor reading a shared link is not logged in and is refused, and a share
+   that did not get counted is nothing the sharer needs to hear about. */
+function countShare(target) {
+  if (/^tip:/.test(target)) API.post("/api/shares", { target: target }).catch(() => {});
 }
 
 /* The live article, shown here as well as beside the session — the same
