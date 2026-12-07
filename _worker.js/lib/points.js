@@ -14,6 +14,30 @@ export async function addPoints(env, userId, delta, reason, refId, note) {
   )
     .bind(uid(), userId, Math.round(delta), reason, refId || null, note || null, nowISO())
     .run();
+  forgetBoard();
+}
+
+/* The leaderboard is the same rows for every reader and adds up the whole
+   ledger, about 6,500 rows read a view — 1M of the 5.4M that ran out the free
+   plan on 7 Dec. So it is kept for two minutes, per Worker instance, and
+   dropped by anything here that changes it: points, stepping off the board,
+   hiding a line of the profile. Another instance can still show the old rows
+   until its two minutes are up. */
+const BOARD_MS = 2 * 60 * 1000;
+let board = null;
+
+export function cachedBoard(load) {
+  if (board && Date.now() - board.at < BOARD_MS) return board.rows;
+  const rows = load();
+  board = { at: Date.now(), rows: rows };
+  rows.catch(() => {
+    if (board && board.rows === rows) board = null;
+  });
+  return rows;
+}
+
+export function forgetBoard() {
+  board = null;
 }
 
 export async function totalFor(env, userId) {

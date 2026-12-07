@@ -6,6 +6,7 @@ import { getSetting } from "../lib/settings.js";
 import { emailOn } from "../lib/mail.js";
 import { storeOn } from "../lib/stripe.js";
 import { RESET_ASK } from "./email.js";
+import { forgetBoard } from "../lib/points.js";
 import {
   nowISO, uid, hashPassword, verifyPassword, burnTime,
   createSession, dropSession, dropOtherSessions, currentUser, publicUser,
@@ -293,6 +294,7 @@ export const profile = withUser(async (request, env, user) => {
   await env.DB.prepare("UPDATE users SET " + cols.map((c) => c + " = ?").join(", ") + " WHERE id = ?")
     .bind(...cols.map((c) => p[c]), user.id)
     .run();
+  forgetBoard(); // name, avatar and the lines a member can hide are all on it
 
   return json({ user: publicUser(Object.assign({}, user, p)) });
 });
@@ -353,6 +355,7 @@ export const deleteAccount = withUser(async (request, env, user) => {
     env.DB.prepare("DELETE FROM push_sent WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
   ]);
+  forgetBoard();
   if (env.STATS) await env.STATS.delete(RESET_ASK + user.id);
   console.log("account deleted: " + user.id);
   return jsonWithCookie({ ok: true }, 200, "");

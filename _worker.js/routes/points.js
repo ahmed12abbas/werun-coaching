@@ -2,7 +2,7 @@
 
 import { json, readBody } from "../lib/http.js";
 import { withMember, withUser } from "../lib/auth.js";
-import { totalFor, streakFor } from "../lib/points.js";
+import { totalFor, streakFor, cachedBoard, forgetBoard } from "../lib/points.js";
 import { tooOften } from "../lib/limit.js";
 import { weekStartEpoch } from "../lib/week.js";
 
@@ -102,8 +102,10 @@ async function runnerRows(env, where, binds, having, limit) {
   return rows.results || [];
 }
 
+const boardRows = (env) => cachedBoard(() => runnerRows(env, "", [], " HAVING points > 0", BOARD));
+
 export const pointsBoard = withMember(async (request, env, user) => {
-  const [rows, points] = await Promise.all([runnerRows(env, "", [], " HAVING points > 0", BOARD), totalFor(env, user.id)]);
+  const [rows, points] = await Promise.all([boardRows(env), totalFor(env, user.id)]);
   const board = rows.map((r, i) => boardRow(r, i + 1, user.id));
 
   return json({
@@ -131,7 +133,7 @@ export const memberSearch = withMember(async (request, env, user) => {
 
   const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
   const [board, rows] = await Promise.all([
-    runnerRows(env, "", [], " HAVING points > 0", BOARD),
+    boardRows(env),
     runnerRows(env, " AND u.name LIKE ? ESCAPE '\\'", [like], "", SEARCH),
   ]);
   const place = new Map(board.map((r, i) => [r.id, i + 1]));
@@ -144,5 +146,6 @@ export const boardVisibility = withUser(async (request, env, user) => {
   const body = await readBody(request);
   const hidden = body.hidden ? 1 : 0;
   await env.DB.prepare("UPDATE users SET board_hidden = ? WHERE id = ?").bind(hidden, user.id).run();
+  forgetBoard();
   return json({ hidden: !!hidden });
 });
