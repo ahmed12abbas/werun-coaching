@@ -488,6 +488,7 @@ function renderStats(data, tips) {
   put("today", requestsCard());
   put("today", feedbackCard(data.feedback));
   put("today", sessionsCard());
+  put("today", miskCard());
   put("plan", schedulePlanCard());
   put("plan", feedCard());
   put("plan", tipsCard(tips));
@@ -2129,6 +2130,65 @@ function requestsCard() {
    A coach should never be locked into this site. The Worker answers with the
    file itself, so this hands the blob to the browser rather than building a
    csv here -- one place decides what a row looks like. */
+/* Misk City Track's entry QR: the picture Misk sends each week, which
+   athletes down for the Monday session can open only at the gate
+   (routes/misk.js) — and the names and plates coming next, which is the list
+   the gate wants. A new upload replaces last week's. */
+function miskCard() {
+  var card = el("div", { class: "card" },
+    el("div", { class: "tiphead" }, el("h2", {}, "Misk entry QR")),
+    el("p", { class: "muted small", style: "margin:6px 0 12px" },
+      "Upload the picture Misk sends each week. Athletes down for the Misk session see it only on the night, within 300 m of the gate."));
+  var body = el("div", { class: "stack" });
+  var err = el("p", { class: "err", style: "display:none" });
+  card.append(body, err);
+
+  function fail(e) { err.textContent = e.message; err.style.display = ""; }
+  function send(payload) {
+    err.style.display = "none";
+    return api("/api/admin/misk", payload).then(paint)["catch"](fail);
+  }
+
+  function paint(d) {
+    body.textContent = "";
+    var file = el("input", { type: "file", accept: "image/*" });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      shrinkPhoto(f).then(function (data) { return send({ action: "upload", data: data }); })["catch"](fail);
+    });
+    var row = el("div", { class: "row", style: "flex-wrap:wrap;align-items:center" },
+      el("label", { class: "btn sm ab-up" }, d.img ? "Replace" : "Upload", file));
+    if (d.img) {
+      row.append(el("button", { class: "btn sm", onclick: function () {
+        if (confirm("Take this week's entry QR down?")) send({ action: "remove" });
+      } }, "Remove"));
+      body.append(el("img", { src: d.img, alt: "Misk entry QR",
+        style: "max-width:220px;background:#fff;padding:8px;border-radius:10px" }),
+        el("p", { class: "muted small" }, "Uploaded " + new Date(d.at).toLocaleString()));
+    } else {
+      body.append(el("p", { class: "muted small" }, "Nothing uploaded — athletes at the gate are told to ask a coach."));
+    }
+    body.append(row);
+
+    var coming = d.coming || [];
+    if (!coming.length) { body.append(el("p", { class: "muted small" }, "Nobody down for the next Misk session yet.")); return; }
+    var cars = coming.filter(function (c) { return c.plate; }).length;
+    body.append(el("h3", { style: "margin:14px 0 4px" },
+      "Coming " + coming[0].date + " · " + coming.length + (coming.length === 1 ? " person · " : " people · ") + cars + (cars === 1 ? " car" : " cars")));
+    var list = el("div", { class: "stack", style: "gap:4px" });
+    coming.forEach(function (c) {
+      list.append(el("div", { class: "req-line" },
+        el("span", { dir: "auto" }, c.name),
+        el("b", { dir: "auto" }, c.plate || "—")));
+    });
+    body.append(list);
+  }
+
+  api("/api/admin/misk", {}).then(paint)["catch"](fail);
+  return card;
+}
+
 function exportCard() {
   var card = el("div", { class: "card" },
     el("div", { class: "tiphead" }, el("h2", {}, "Take it with you")));

@@ -38,7 +38,11 @@ const API = {
     try {
       data = await res.json();
     } catch (e) {}
-    if (!res.ok) throw apiError((data && data.error) || "http-" + res.status, res.status);
+    if (!res.ok) {
+      const e = apiError((data && data.error) || "http-" + res.status, res.status);
+      e.data = data; // anything else the Worker said, e.g. how far from the Misk gate
+      throw e;
+    }
     return data;
   },
   get(path) {

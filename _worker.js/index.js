@@ -35,6 +35,8 @@
                                   published                        (logged in)
      GET  /api/session?id=      — one session, payload and all (logged in)
      POST /api/checkin          — a scanned code, into points        (logged in)
+     POST /api/misk/entry       — the week's Misk gate QR, within 300 m of the gate
+     POST /api/admin/misk       — upload that QR, and the plates coming
      POST /api/signups          — put my name down for a session, or take it
                                   off again                         (logged in)
      GET  /api/points/me        — total, streak, history             (logged in)
@@ -140,6 +142,7 @@ import { adminSchedule, adminScheduleChange } from "./routes/plan.js";
 import { coachRota } from "./routes/rota.js";
 import { coachResets } from "./routes/resets.js";
 import { signups } from "./routes/signups.js";
+import { miskEntry, adminMisk } from "./routes/misk.js";
 import { push, pushNext } from "./routes/push.js";
 import { reactions } from "./routes/reactions.js";
 import { comments } from "./routes/comments.js";
@@ -187,6 +190,8 @@ const POST = {
   "/api/coach/rota": coachRota,
   "/api/coach/resets": coachResets,
   "/api/signups": signups,
+  "/api/misk/entry": miskEntry,
+  "/api/admin/misk": adminMisk,
   "/api/push": push,
   "/api/reactions": reactions,
   "/api/comments": comments,

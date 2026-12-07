@@ -2775,6 +2775,7 @@ function homeActions(x) {
       },
       t("aCheckIn")
     ),
+    miskEntryButton(it, x.date),
     signupButton(x, false)
   );
 }
@@ -2785,7 +2786,8 @@ function homeActions(x) {
 function signupButton(x, on) {
   if (!x.it.schedule_id) return null;
   const btn = el("button", { class: "btn sm" + (on ? " primary" : ""), type: "button" }, t(on ? "aRegister" : "aCancelReg"));
-  btn.addEventListener("click", () => saveSignup(btn, x.it.schedule_id, x.date, on));
+  btn.addEventListener("click", () =>
+    on && isMisk(x.it) ? miskSheet(btn, x.it.schedule_id, x.date) : saveSignup(btn, x.it.schedule_id, x.date, on));
   return btn;
 }
 
@@ -2795,17 +2797,104 @@ function signupButton(x, on) {
    lighter answer of its own may pass one: a plan or session page is one card
    whose shape does not change, and re-running the whole route just to flip
    one control is a second network trip an athlete's tap has to wait through. */
-function saveSignup(node, scheduleId, date, on, after) {
+function saveSignup(node, scheduleId, date, on, after, extra) {
   node.disabled = true;
-  API.post("/api/signups", { action: on ? "join" : "leave", schedule_id: scheduleId, date: date })
+  API.post("/api/signups", Object.assign({ action: on ? "join" : "leave", schedule_id: scheduleId, date: date }, extra))
     .then(() => {
       toast(t(on ? "aRegistered" : "aCancelled"));
       (after || render)();
     })
     .catch((e) => {
-      toast(errorText(e));
       node.disabled = false;
+      // A slot the Worker knows is at Misk, on a day this page did not
+      // (moved there for one evening): ask the Misk questions after all.
+      if (e.code === "rules-needed") return miskSheet(node, scheduleId, date, after);
+      toast(errorText(e));
     });
+}
+
+/* Misk City Track lets nobody in who has not read its rules, and lets a car
+   in only by its plate — so a signup there goes through a sheet asking both.
+   The plate is optional (plenty come on foot) and remembered on this phone
+   for next Monday. The Worker holds the same line (routes/signups.js). */
+const isMisk = (it) => /misk/i.test(String((it && it.place_en) || ""));
+const PLATE_KEY = "werun_plate";
+
+function miskSheet(node, scheduleId, date, after) {
+  let saved = "";
+  try {
+    saved = localStorage.getItem(PLATE_KEY) || "";
+  } catch (e) {}
+  const plate = el("input", { type: "text", id: "f-plate", maxlength: "16", autocomplete: "off", dir: "auto", value: saved, placeholder: t("aPlatePh") });
+  const agree = el("input", { type: "checkbox", id: "f-rules" });
+  const send = el("button", { class: "btn primary lg block", type: "submit", disabled: true }, t("aRegister"));
+  agree.addEventListener("change", () => (send.disabled = !agree.checked));
+  const form = el(
+    "form",
+    {
+      class: "stack misk-form",
+      onsubmit: (e) => {
+        e.preventDefault();
+        if (!agree.checked) return;
+        const p = plate.value.trim();
+        try {
+          if (p) localStorage.setItem(PLATE_KEY, p);
+          else localStorage.removeItem(PLATE_KEY);
+        } catch (err) {}
+        closeMe();
+        saveSignup(node, scheduleId, date, true, after, { rules: true, plate: p });
+      },
+    },
+    el("h2", {}, t("aMiskTitle")),
+    el("ul", { class: "misk-rules" }, el("li", {}, t("aMiskRule1")), el("li", {}, t("aMiskRule2"))),
+    field("aPlate", plate),
+    el("label", { class: "sw", for: "f-rules" }, agree, el("span", {}, t("aMiskAgree"))),
+    send
+  );
+  openSheet(t("aMiskTitle"), el("div", { class: "card pad" }, form));
+}
+
+/* The week's Misk entry QR, for someone down for tonight's Misk session —
+   shown only when the phone says it is within 300 m of the gate; the Worker
+   checks the distance and the day, and holds the picture until then. */
+function miskEntryButton(it, date) {
+  if (!isMisk(it) || !it.registered || it.cancelled) return null;
+  const btn = el("button", { class: "btn sm", type: "button" }, t("aMiskEntry"));
+  btn.addEventListener("click", () => openMiskEntry(btn, it.schedule_id, date));
+  return btn;
+}
+
+function openMiskEntry(btn, scheduleId, date) {
+  if (!navigator.geolocation) return toast(t("aMiskGeoFail"));
+  btn.disabled = true;
+  const done = () => (btn.disabled = false);
+  navigator.geolocation.getCurrentPosition(
+    (p) =>
+      API.post("/api/misk/entry", { schedule_id: scheduleId, date: date, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy })
+        .then((r) => {
+          done();
+          openSheet(
+            t("aMiskEntry"),
+            el(
+              "div",
+              { class: "card pad stack misk-entry" },
+              el("h2", {}, t("aMiskEntry")),
+              el("img", { class: "misk-qr", src: r.img, alt: t("aMiskEntry") }),
+              el("p", { class: "muted small" }, t("aMiskShow"))
+            )
+          );
+        })
+        .catch((e) => {
+          done();
+          const m = e.data && e.data.m;
+          toast(e.code === "entry-far" && m ? t("aMiskFar", { d: m >= 1000 ? (m / 1000).toFixed(1) + " km" : m + " m" }) : errorText(e));
+        }),
+    (err) => {
+      done();
+      toast(t(err && err.code === 1 ? "aMiskGeoDenied" : "aMiskGeoFail"));
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+  );
 }
 
 /* The same choice, in the corner of a session's own card: "I'm coming", and
@@ -2824,6 +2913,8 @@ function signupControl(item, date) {
   const draw = () => {
     wrap.textContent = "";
     wrap.append(signupNode(item, date, draw));
+    const entry = miskEntryButton(item, date);
+    if (entry) wrap.append(entry);
   };
   draw();
   return wrap;
@@ -2838,11 +2929,12 @@ function signupNode(item, date, draw) {
         avatarNode(Auth.user.avatar, Auth.user.name, "sm")
       )
     : el("button", { class: "btn sm primary", type: "button" }, t("aRegister"));
+  const after = () => {
+    item.registered = on;
+    draw();
+  };
   node.addEventListener("click", () =>
-    saveSignup(node, item.schedule_id, date, on, () => {
-      item.registered = on;
-      draw();
-    })
+    on && isMisk(item) ? miskSheet(node, item.schedule_id, date, after) : saveSignup(node, item.schedule_id, date, on, after)
   );
   return node;
 }

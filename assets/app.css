@@ -1264,3 +1264,10 @@ a.announce.link{animation:linkGlowBox 2s ease-in-out infinite,announceOut .4s ea
 .inst-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--fg)}
 .inst .btn.block{width:100%}
 @media (prefers-reduced-motion:reduce){.inst-steps li{animation:none}}
+
+/* Misk City Track: the rules sheet before signing up, and the entry QR at
+   the gate — on white whatever the theme, because a scanner reads dark on
+   light, and as wide as the sheet so the guard's reader finds it. */
+.misk-rules{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:14px;line-height:1.55}
+.misk-entry{align-items:center;text-align:center}
+.misk-qr{width:100%;max-width:360px;background:#fff;padding:12px;border-radius:14px}

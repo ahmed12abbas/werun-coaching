@@ -59,6 +59,7 @@ share link, plus two small server pieces:
 - **The app's counts are staff-only.** `/api/week` adds `coming` (signups, every day) and `came` (live check-ins, only today's items in Riyadh time) for a coach, leader or admin; the gate is the Worker's, so the page just draws what it gets.
 - **A check-in pops up the steps.** `/api/checkin` answers `steps_id` (`stepsSessionId()` in `lib/weekplan.js`, the same nearest-within-28-days pick as the week, because a session opened only for its code has no payload) and `stepsPreview()` in `js/app.js` draws it in a sheet. A session with no workout nearby pops nothing. When the feedback box is due it takes that moment and the Steps button stays on the card.
 - **"Get it on your watch" holds no typed guides.** `renderViewer` takes `opts.watch`, and `watchRoute()` in `js/app.js` shows Intervals.icu for Garmin/COROS and the calendar for Apple. A share link has nobody logged in, so it says to open the app.
+- **Misk City Track has a gate.** A slot whose `place_en` says Misk (`lib/misk.js`) asks, on signing up, for a yes to the venue's two rules and an optional car plate (`miskSheet()` in `js/app.js`); the Worker refuses the signup without the yes (`rules-needed`), and both ride on the `session_signups` row (migration 0041). The week's entry QR is a picture an admin uploads in /admin's Misk card (one KV key, `misk-entry`, stored as the data: URL because the CSP allows data: images and not blob:); `POST /api/misk/entry` hands it only to someone down for that slot, on the night (Riyadh), within 300 m of the gate — `MISK_GATE` is written down because its short link resolves to a `/search/` address `coordsIn()` does not read. The same card lists the next evening's names and plates for the gate.
 - `docs/PLATFORM-PLAN.md` — the platform plan (accounts, QR check-in, points, feed, store) and which decisions are settled.
 - `garmin-mcp/` — the coach's personal Garmin tooling. Gitignored on purpose; never commit it or reference its paths in shipped code.
 
@@ -105,6 +106,7 @@ node tools/smoke-plan.js       # the standing week, and one occurrence moved
 node tools/smoke-coach.js      # the coaches list, and a coach put on a session
 node tools/smoke-rota.js       # the coaches' rota: who is taking what this week
 node tools/smoke-signup.js     # putting your name down for a session, and the weekly goal
+node tools/smoke-misk.js       # Misk: rules and plate on signing up, the entry QR only at the gate
 node tools/smoke-push.js       # reminders: subscribing, the sender's guard, the VAPID signature
 node tools/smoke-about.js      # the Who Are We page editor: admin-only, cleaned saves, photos, reset
 node tools/smoke-requests.js   # a missed scan asked for and approved, and the theme

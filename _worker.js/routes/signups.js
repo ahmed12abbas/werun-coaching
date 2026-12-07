@@ -15,6 +15,8 @@ import { json, readBody } from "../lib/http.js";
 import { tooOften } from "../lib/limit.js";
 import { withMember, nowISO, isCoach } from "../lib/auth.js";
 import { shiftDate } from "../lib/week.js";
+import { hasColumn } from "../lib/columns.js";
+import { isMiskPlace, cleanPlate } from "../lib/misk.js";
 
 const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -70,13 +72,26 @@ async function syncRota(env, pick, user, on) {
   }
 }
 
-async function join(env, pick, user) {
-  const slot = await env.DB.prepare("SELECT id FROM schedule WHERE id = ?").bind(pick.scheduleId).first();
+/* Misk City Track will not have anyone in who has not said yes to its rules,
+   so a signup there needs that yes, and carries the plate of the car they
+   are coming in (none for anyone not driving). Saying it again — a new car,
+   say — updates the row rather than adding one. Before migration 0041 the
+   two have nowhere to go and the signup is kept as it always was. */
+async function join(env, pick, user, body) {
+  const slot = await env.DB.prepare("SELECT id, place_en FROM schedule WHERE id = ?").bind(pick.scheduleId).first();
   if (!slot) return json({ error: "no-entry" }, 404);
-  // The primary key makes tapping twice the same as tapping once.
-  const failed = await signupWrite(env,
-    "INSERT OR IGNORE INTO session_signups (schedule_id, date, user_id, at) VALUES (?, ?, ?, ?)",
-    pick.scheduleId, pick.date, user.id, nowISO());
+  const misk = isMiskPlace(slot.place_en);
+  if (misk && body.rules !== true) return json({ error: "rules-needed" }, 400);
+
+  const failed = misk && (await hasColumn(env, "session_signups", "plate"))
+    ? await signupWrite(env,
+        "INSERT INTO session_signups (schedule_id, date, user_id, at, plate, rules_at) VALUES (?, ?, ?, ?, ?, ?)" +
+          " ON CONFLICT (schedule_id, date, user_id) DO UPDATE SET plate = excluded.plate, rules_at = excluded.rules_at",
+        pick.scheduleId, pick.date, user.id, nowISO(), cleanPlate(body.plate) || null, nowISO())
+    : // The primary key makes tapping twice the same as tapping once.
+      await signupWrite(env,
+        "INSERT OR IGNORE INTO session_signups (schedule_id, date, user_id, at) VALUES (?, ?, ?, ?)",
+        pick.scheduleId, pick.date, user.id, nowISO());
   if (failed) return failed;
   await syncRota(env, pick, user, true);
   return json({ registered: true });
@@ -104,5 +119,5 @@ export const signups = withMember(async (request, env, user) => {
   const pick = readPick(body);
   if (pick.error) return json({ error: pick.error }, 400);
   const run = SIGNUP_ACTIONS.get(String(body.action || ""));
-  return run ? run(env, pick, user) : json({ error: "bad-request" }, 400);
+  return run ? run(env, pick, user, body) : json({ error: "bad-request" }, 400);
 });
