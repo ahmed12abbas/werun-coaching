@@ -2846,7 +2846,7 @@ function miskSheet(node, scheduleId, date, after) {
       },
     },
     el("h2", {}, t("aMiskTitle")),
-    el("ul", { class: "misk-rules" }, el("li", {}, t("aMiskRule1")), el("li", {}, t("aMiskRule2"))),
+    el("ul", { class: "misk-rules" }, ["aMiskRule1", "aMiskRule2", "aMiskRule3", "aMiskRule4", "aMiskRule5"].map((k) => el("li", {}, t(k)))),
     field("aPlate", plate),
     el("label", { class: "sw", for: "f-rules" }, agree, el("span", {}, t("aMiskAgree"))),
     send
