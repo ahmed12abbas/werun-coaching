@@ -1288,6 +1288,7 @@ a.announce.link{animation:linkGlowBox 2s ease-in-out infinite,announceOut .4s ea
 /* The card: a brown band, the day in cream with Flow's mark above it, and a
    cream sky in place of the dawn one when there is no animation behind. */
 .next-card.flow-run,.next-card.flow-run.morning{--nx-band:#86471E;--nx-day:#F3ECDE;--nx-kick:rgba(243,236,222,.85);
+  --nx-clock:#86471E;--nx-ico:#F3ECDE;--nx-ico-ink:#86471E;
   box-shadow:0 18px 36px -20px rgba(134,71,30,.7)}
 .next-card.flow-run.morning:not(.has-media) .next-stage{background:linear-gradient(180deg,#F3ECDE 0%,#EBD9C4 55%,#E2C4A4 100%)}
 .next-card.flow-run.morning .next-band{box-shadow:none}
