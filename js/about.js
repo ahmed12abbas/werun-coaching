@@ -135,7 +135,7 @@ var ABOUT_DEFAULT = { sections: [
       { day: aboutPair("Tuesday", "الثلاثاء"), time: aboutPair("7:30 pm", "٧:٣٠ م"), title: aboutPair("Strength session", "تقويات عدائين"),
         place: aboutPair("Alfaisal University", "جامعة الفيصل"), map: "https://maps.app.goo.gl/uV3WdhQKSzL3p5H88" },
       { day: aboutPair("Wednesday", "الأربعاء"), time: aboutPair("5:20 am", "٥:٢٠ ص"), title: aboutPair("Community run", "ركضة مجتمعية"),
-        place: aboutPair("Wadi Hanifa Road-Trail", "وادي حنيفة - تريل"), map: "https://maps.app.goo.gl/eDNvfRb281Uf8MTB8" },
+        place: aboutPair("Wadi Hanifa Road-Trail", "وادي حنيفة - تريل"), map: "https://maps.app.goo.gl/5vxxeeK6J5UnGrNK7" },
       { day: aboutPair("Wednesday", "الأربعاء"), time: aboutPair("7:30 pm", "٧:٣٠ م"), title: aboutPair("Easy run", "ركضة خفيفة"),
         place: aboutPair("Alnahda Park", "حديقة النهضة"), map: "https://maps.app.goo.gl/8ppM7Lp4BanDdANt6" },
       { day: aboutPair("Thursday", "الخميس"), time: aboutPair("5:20 am", "٥:٢٠ ص"), title: aboutPair("Speed session", "تمرين سرعات"),

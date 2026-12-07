@@ -1271,3 +1271,24 @@ a.announce.link{animation:linkGlowBox 2s ease-in-out infinite,announceOut .4s ea
 .misk-rules{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:14px;line-height:1.55}
 .misk-entry{align-items:center;text-align:center}
 .misk-qr{width:100%;max-width:360px;background:#fff;padding:12px;border-radius:14px}
+
+/* Flow's Wednesday morning (isFlow() in js/app.js): Flow's own brown and
+   cream, taken from their mark, in place of the club purple. Fixed colours
+   like the race's and the pink's, so a recoloured brand cannot undo them;
+   everything inside that reads --brand follows on its own. */
+.flow-run{--brand:#86471E;--brand-deep:#6B3816;--brand-soft:#F3ECDE}
+:root[data-theme="dark"] .flow-run{--brand:#C98A5C;--brand-deep:#E2B48E;--brand-soft:#2E2118}
+.slot.flow-run,button.slot.flow-run:hover,.slot.flow-run.hot,.hrow.flow-run{background:var(--brand-soft);margin-inline:-6px;
+  padding-inline:10px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#86471E 45%,transparent)}
+.slot.flow-run+.slot,.slot+.slot.flow-run,.hrow.flow-run+.hrow,.hrow+.hrow.flow-run{border-top-color:transparent}
+.slot.flow-run .slot-at,.hrow.flow-run .hrow-when{background:#86471E;color:#F3ECDE}
+.hrow.flow-run .hrow-when :is(.wd,.num){color:inherit}
+.slot.flow-run .slot-title,.hrow.flow-run .hrow-title{color:var(--brand-deep)}
+.slot.flow-run .slot-meta .place,.hrow.flow-run .slot-meta .place{color:var(--brand)}
+/* The card: a brown band, the day in cream with Flow's mark above it, and a
+   cream sky in place of the dawn one when there is no animation behind. */
+.next-card.flow-run,.next-card.flow-run.morning{--nx-band:#86471E;--nx-day:#F3ECDE;--nx-kick:rgba(243,236,222,.85);
+  box-shadow:0 18px 36px -20px rgba(134,71,30,.7)}
+.next-card.flow-run.morning:not(.has-media) .next-stage{background:linear-gradient(180deg,#F3ECDE 0%,#EBD9C4 55%,#E2C4A4 100%)}
+.next-card.flow-run.morning .next-band{box-shadow:none}
+.next-logo{display:block;width:100%;max-width:150px;height:auto}

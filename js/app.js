@@ -2322,6 +2322,7 @@ function nextCard(x) {
   const dayName = day.toLocaleDateString(locale(), { weekday: "long" });
   const at = startsAt(it, x.date);
   const morning = at ? at.getHours() < 12 : false;
+  const flow = isFlow(it, x.date);
   const pill = place
     ? el(
         it.map_url ? "a" : "span",
@@ -2333,7 +2334,7 @@ function nextCard(x) {
     : null;
   return el(
     "div",
-    { class: "card next-card" + (gif ? " has-media" : "") + (morning ? " morning" : "") },
+    { class: "card next-card" + (gif ? " has-media" : "") + (morning ? " morning" : "") + (flow ? " flow-run" : "") },
     el(
       "div",
       { class: "next-band" },
@@ -2341,6 +2342,7 @@ function nextCard(x) {
       el(
         "div",
         { class: "next-day" },
+        flow ? el("img", { class: "next-logo", src: "/assets/flow-logo.webp", alt: "Flow", decoding: "async" }) : null,
         // The length rides along so the CSS can size the word to fill the
         // band, as the clip does: "Monday" big, "Wednesday" as big as fits.
         el("b", { style: "--n:" + dayName.length }, dayName),
@@ -2734,7 +2736,7 @@ function homeRow(x) {
   return el(
     "div",
     // Not down for it yet: one button, small, at the end of the row.
-    { class: "hrow" + (it.registered || it.checked_in ? "" : " open") },
+    { class: "hrow" + (it.registered || it.checked_in ? "" : " open") + (isFlow(it, x.date) ? " flow-run" : "") },
     el(
       "div",
       { class: "hrow-when" },
@@ -2817,6 +2819,16 @@ function saveSignup(node, scheduleId, date, on, after, extra) {
    in only by its plate — so a signup there goes through a sheet asking both.
    The plate is optional (plenty come on foot) and remembered on this phone
    for next Monday. The Worker holds the same line (routes/signups.js). */
+/* Wednesday morning is run with Flow, so every one of them wears Flow's brown
+   and the Next Up card carries their mark (app.css, .flow-run). Read from the day
+   and the hour rather than a slot id, so a retimed or republished Wednesday
+   morning stays Flow's; a race or Pink Run that takes the morning keeps its own. */
+function isFlow(it, date) {
+  if (!it || it.theme) return false;
+  const at = startsAt(it, date);
+  return !!at && at.getDay() === 3 && at.getHours() < 12;
+}
+
 const isMisk = (it) => /misk/i.test(String((it && it.place_en) || ""));
 const PLATE_KEY = "werun_plate";
 
@@ -3060,6 +3072,7 @@ function slotRow(item, date) {
 
   const node = item.theme === "race" ? raceNode(item, date, clock, body, tag) : slotNode(item, date, clock, body, tag);
   if (item.theme === "pink") node.classList.add("pink");
+  if (isFlow(item, date)) node.classList.add("flow-run");
   lightWhenLive(node, item, date);
   return node;
 }

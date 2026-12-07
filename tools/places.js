@@ -20,7 +20,7 @@ const MAP_URL = {
   "Sports Boulevard": "https://maps.app.goo.gl/u6MqqhxKhD6Vhz5b6",
   "Misk City Track": "https://maps.app.goo.gl/MzdT2kukz4wjfysA6",
   "Alfaisal University": "https://maps.app.goo.gl/uV3WdhQKSzL3p5H88",
-  "Wadi Hanifa Road-Trail": "https://maps.app.goo.gl/eDNvfRb281Uf8MTB8",
+  "Wadi Hanifa Road-Trail": "https://maps.app.goo.gl/5vxxeeK6J5UnGrNK7",
   "Alnahda Park": "https://maps.app.goo.gl/8ppM7Lp4BanDdANt6",
   "Wadi Hanifa Park": "https://maps.app.goo.gl/iKnDTQNvMCCotjhZ7",
 };
