@@ -2741,7 +2741,11 @@ function schedulePlanCard() {
     var placeAr = el("input", { type: "text", maxlength: 100, dir: "rtl", placeholder: "وادي نمار" });
     var map = el("input", { type: "text", maxlength: 300, placeholder: "https://maps.app.goo.gl/…" });
     var link = el("input", { type: "text", maxlength: 300, placeholder: "https://… (sign-up page)" });
-    var race = el("input", { type: "checkbox" });
+    var race = el("select", {},
+      el("option", { value: "" }, "Plain"),
+      el("option", { value: "race" }, "The race (purple, with the race mark)"),
+      el("option", { value: "pink" }, "Pink"),
+      el("option", { value: "blue" }, "Light blue"));
     var err = el("p", { class: "err", style: "display:none" });
     var box = el("div", { style: "margin-top:10px" });
 
@@ -2767,14 +2771,14 @@ function schedulePlanCard() {
         el("div", {}, el("label", {}, "Somewhere else (العربية)"), placeAr)),
       el("div", { style: "margin-top:10px" }, el("label", {}, "Link (tapping the row opens it)"), link),
       el("div", { style: "margin-top:10px" },
-        el("label", { class: "sw" }, race, el("span", {}, "Show it as the race (purple, with the race mark)"))),
+        el("label", {}, "Look"), race),
       err,
       el("div", { class: "row", style: "margin-top:10px" },
         el("div", { style: "flex:0 0 auto" },
           el("button", { class: "btn primary", onclick: function () {
             send({ action: "set", at: at.value, place_en: place.value, place_ar: placeAr.value, note_en: note.value,
               title_en: titleEn.value, title_ar: titleAr.value, map_url: map.value, link_url: link.value,
-              theme: race.checked ? "race" : "" });
+              theme: race.value });
           } }, "Save the change")),
         el("div", { style: "flex:0 0 auto" },
           el("button", { class: "btn", onclick: function () {
@@ -2799,7 +2803,7 @@ function schedulePlanCard() {
       changes.append(el("div", { class: "change-row" },
         el("span", { class: "when" }, c.date),
         el("span", { style: "flex:1 1 auto" }, (c.title_en || c.title_ar) +
-          (c.cancelled ? " — called off" : c.theme === "race" ? " — race" : c.at ? " — moved to " + c.at : " — changed") +
+          (c.cancelled ? " — called off" : c.theme ? " — " + c.theme : c.at ? " — moved to " + c.at : " — changed") +
           (c.note_en ? " · " + c.note_en : "")),
         el("button", { class: "btn sm", onclick: function () {
           api("/api/admin/schedule-change", { action: "clear", schedule_id: c.schedule_id, date: c.date })

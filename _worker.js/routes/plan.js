@@ -176,7 +176,8 @@ const optionalNote = (v) => clean(v, MAX.note) || null;
 
 /* The one look a change can give a session: the club's race. */
 // "pink": the Pink Run/Walk, 26 Oct 2026 — the row dressed pink in the week.
-const THEMES = new Set(["race", "pink"]);
+// "blue": the Shargiyah International Half Marathon, 12 Dec 2026, in light blue.
+const THEMES = new Set(["race", "pink", "blue"]);
 
 /* One occurrence as the form describes it, or why it cannot be saved. */
 function readChange(body) {

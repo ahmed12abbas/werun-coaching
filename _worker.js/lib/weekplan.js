@@ -298,6 +298,8 @@ function publishedItem(s, slot, names, mins, change) {
     title_5k_ar: s.payload_5k ? titleAr(k5.title) : "",
     desc_5k_en: s.payload_5k ? k5.detail : "",
     desc_5k_ar: s.payload_5k ? k5.detail_ar : "",
+    // A day dressed as an event keeps its colour when a workout is published into it.
+    theme: change && change.theme ? change.theme : "",
     ...checkinState(s),
   };
 }
