@@ -270,8 +270,9 @@ function publishedItem(s, slot, names, mins, change) {
     kind: "session",
     id: s.id,
     schedule_id: s.schedule_id || null,
-    title_en: hm.title,
-    title_ar: titleAr(hm.title),
+    // A day renamed as an event keeps that name over the workout's own.
+    title_en: change && named(change.title_en) ? change.title_en : hm.title,
+    title_ar: change && named(change.title_ar) ? change.title_ar : titleAr(hm.title),
     place_en: slotField(slot, "place_en"),
     place_ar: slotField(slot, "place_ar"),
     desc_en: hm.detail || slotField(slot, "desc_en"),
