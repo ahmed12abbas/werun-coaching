@@ -2296,13 +2296,13 @@ function weeklyReport(lang, date, btn, err) {
       "h1{margin:0;font:600 " + (rtl ? "24px" : "34px") + "/1.05 var(--display);text-transform:uppercase;color:var(--brand)}" +
       "h2{margin:22px 0 6px;font:600 " + (rtl ? "17px" : "22px") + "/1.1 var(--display);text-transform:uppercase}" +
       "header p{margin:4px 0 0;color:#6a6580}header img{height:64px}" +
-      "table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #e6e3ef;text-align:start}" +
+      "table{width:100%;border-collapse:collapse}th,td{padding:5px 8px;line-height:1.25;border-bottom:1px solid #e6e3ef;text-align:start}" +
       "th{background:var(--soft);font-weight:700}.n{text-align:center;width:80px}.off{color:#999;text-decoration:line-through}" +
       "tfoot td{font-weight:700;border-top:2px solid var(--brand);border-bottom:0}" +
-      ".key{display:flex;gap:16px;color:#6a6580;margin-bottom:4px}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;background:var(--brand)}" +
-      ".key .soft i{opacity:.35}svg{width:100%;height:auto;display:block}" +
+      ".key{display:flex;gap:24px;color:#6a6580;margin-bottom:8px;font-size:15px}.key b{color:#14121c;font-size:18px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;background:var(--brand)}" +
+      ".key .soft i{opacity:.35}svg{width:100%;height:auto;display:block}.trend{break-inside:avoid}" +
       "footer{position:fixed;bottom:0;inset-inline-start:24px;color:#6a6580;font-size:10px;max-width:75%}" +
-      "@page{margin:14mm 0}@media print{body{margin:0 24px 40px}}";
+      "@page{margin:10mm 0}@media print{body{margin:0 24px 36px}}";
     doc.head.append(fonts, style);
 
     var tbody = el("tbody", {});
@@ -2339,11 +2339,16 @@ function weeklyReport(lang, date, btn, err) {
               el("td", { colspan: "4" }, S.rpTotal),
               el("td", { class: "n" }, String(signed)), el("td", { class: "n" }, String(came)))))
         : el("p", {}, S.rpNone),
+      // One block, so a long week moves the chart whole to the next page rather than splitting it.
+      el("div", { class: "trend" },
       el("h2", {}, S.rpTrend),
+      // The eight weeks added up, beside the colour each stands for.
       el("div", { class: "key" },
-        el("span", { class: "soft" }, el("i", {}), S.rpSignedUp),
-        el("span", {}, el("i", {}), S.rpCheckedIn)),
-      trendChart(doc, r.weeks, rtl, function (iso) { return day(iso, { day: "numeric", month: "short" }); }),
+        el("span", { class: "soft" }, el("i", {}), S.rpSignedUp + ": ",
+          el("b", {}, String(r.weeks.reduce(function (t, k) { return t + k.signed_up; }, 0)))),
+        el("span", {}, el("i", {}), S.rpCheckedIn + ": ",
+          el("b", {}, String(r.weeks.reduce(function (t, k) { return t + k.checked_in; }, 0))))),
+      trendChart(doc, r.weeks, rtl, function (iso) { return day(iso, { day: "numeric", month: "short" }); })),
       el("footer", {}, tr("rpSource", { date: new Date().toLocaleDateString(locale, long) })));
 
     // Print once the fonts and the logo are in, or the PDF catches the fallbacks.
@@ -2371,7 +2376,7 @@ function trendChart(doc, weeks, rtl, label) {
     if (text != null) n.textContent = text;
     return n;
   }
-  var W = 700, H = 200, top = 18, base = 170, slot = W / weeks.length, bw = slot * 0.3;
+  var W = 700, H = 320, top = 24, base = 286, slot = W / weeks.length, bw = slot * 0.36;
   var max = Math.max.apply(null, weeks.map(function (k) { return Math.max(k.signed_up, k.checked_in); }).concat([1]));
   var svg = s("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
   svg.append(s("line", { x1: 0, x2: W, y1: base, y2: base, stroke: "#e6e3ef" }));
@@ -2379,12 +2384,12 @@ function trendChart(doc, weeks, rtl, label) {
     var mid = (rtl ? weeks.length - 1 - i : i) * slot + slot / 2;
     var last = i === weeks.length - 1;
     [[k.signed_up, ".35", -1], [k.checked_in, "1", 0]].forEach(function (b) {
-      var h = (b[0] / max) * (base - top);
+      var h = (b[0] / max) * (base - top - 8);
       var x = mid + (rtl ? -b[2] - 1 : b[2]) * bw;
       svg.append(s("rect", { x: x, y: base - h, width: bw - 2, height: h, rx: 2, fill: "var(--brand)", "fill-opacity": b[1] }));
-      svg.append(s("text", { x: x + bw / 2 - 1, y: base - h - 4, "text-anchor": "middle", "font-size": 11, fill: "#14121c" }, String(b[0])));
+      svg.append(s("text", { x: x + bw / 2 - 1, y: base - h - 4, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#14121c" }, String(b[0])));
     });
-    svg.append(s("text", { x: mid, y: base + 18, "text-anchor": "middle", "font-size": 11,
+    svg.append(s("text", { x: mid, y: base + 24, "text-anchor": "middle", "font-size": 14,
       "font-weight": last ? 700 : 400, fill: last ? "var(--brand)" : "#6a6580" }, label(k.from)));
   });
   return svg;
