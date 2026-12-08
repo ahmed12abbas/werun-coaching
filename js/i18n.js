@@ -705,6 +705,18 @@ const STRINGS = {
     tpSave: "Save",
     tpLeave: "Leave without saving? Your changes are lost.",
     tpLock: "Lock",
+    /* the weekly report, printed from /admin */
+    rpTitle: "Weekly report",
+    rpWeek: "Week of {from} to {to}",
+    rpDay: "Day",
+    rpTime: "Time",
+    rpSession: "Session",
+    rpPlace: "Place",
+    rpSignedUp: "Signed up",
+    rpCheckedIn: "Checked in",
+    rpCancelled: "Called off",
+    rpTotal: "Total",
+    rpNone: "No sessions this week.",
   },
 
   ar: {
@@ -1386,6 +1398,18 @@ const STRINGS = {
     tpSave: "حفظ",
     tpLeave: "تطلع بدون حفظ؟ تضيع تغييراتك.",
     tpLock: "قفل",
+    /* the weekly report, printed from /admin */
+    rpTitle: "التقرير الأسبوعي",
+    rpWeek: "أسبوع {from} إلى {to}",
+    rpDay: "اليوم",
+    rpTime: "الوقت",
+    rpSession: "الحصة",
+    rpPlace: "المكان",
+    rpSignedUp: "سجّلوا",
+    rpCheckedIn: "حضروا",
+    rpCancelled: "ملغاة",
+    rpTotal: "المجموع",
+    rpNone: "لا توجد حصص هذا الأسبوع.",
   },
 };
 

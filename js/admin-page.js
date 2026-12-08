@@ -2226,10 +2226,95 @@ function exportCard() {
     var b = el("button", { class: "btn", onclick: function () { grab(pair[0], b); } }, pair[1] + " (.csv)");
     row.append(el("div", { style: "flex:0 0 auto" }, b));
   });
+  // Any day picks its Sunday-to-Saturday week; blank is last week.
+  var week = el("input", { type: "date", class: "input", "aria-label": "Any day in the week" });
+  var reportRow = el("div", { class: "row", style: "margin-top:12px;align-items:center" },
+    el("div", { style: "flex:0 0 auto" }, week));
+  [["en", "Weekly report (English)"], ["ar", STRINGS.ar.rpTitle + " (عربي)"]].forEach(function (pair) {
+    var b = el("button", { class: "btn", onclick: function () { weeklyReport(pair[0], week.value, b, err); } }, pair[1]);
+    reportRow.append(el("div", { style: "flex:0 0 auto" }, b));
+  });
+
   card.append(el("p", { class: "muted small", style: "margin:10px 0 0" },
     "Opens in Excel, Numbers or Sheets. Names and emails are in here, so treat the files as you would the club's phone list."),
-    row, err);
+    row,
+    el("p", { class: "muted small", style: "margin:16px 0 0" },
+      "Weekly report: every session in a week with how many signed up and how many checked in. Pick any day of the week (blank is last week), then choose Save as PDF in the print box."),
+    reportRow, err);
   return card;
+}
+
+/* The weekly report in its own window, laid out for paper, then the browser's
+   print box — which is what makes the PDF. The window is opened before the
+   fetch because a pop-up opened after one is blocked. Strings come straight
+   from the chosen language's table: /admin itself stays English. */
+function weeklyReport(lang, date, btn, err) {
+  err.style.display = "none";
+  var w = window.open("", "_blank");
+  if (!w) {
+    err.textContent = "The browser blocked the report window. Allow pop-ups for this site and try again.";
+    err.style.display = "";
+    return;
+  }
+  btn.disabled = true;
+  var S = STRINGS[lang];
+  function tr(key, vars) {
+    return S[key].replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; });
+  }
+  var locale = lang === "ar" ? "ar" : "en-GB";
+  function day(iso, opts) { return new Date(iso + "T00:00:00").toLocaleDateString(locale, opts); }
+
+  api("/api/admin/export", { what: "report", date: date }).then(function (r) {
+    var doc = w.document;
+    doc.documentElement.setAttribute("lang", lang);
+    doc.documentElement.setAttribute("dir", S.dir);
+    doc.title = "WE RUN — " + S.rpTitle + " " + r.from;
+    var style = doc.createElement("style");
+    style.textContent =
+      "body{font:14px/1.4 system-ui,'Segoe UI',Tahoma,sans-serif;margin:24px;color:#111}" +
+      "h1{margin:0;font-size:22px}p{margin:4px 0 16px;color:#555}" +
+      "table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:start}" +
+      "th{background:#f3f3f3}.n{text-align:center;width:80px}.off{color:#999;text-decoration:line-through}" +
+      "tfoot td{font-weight:700;border-top:2px solid #111}@page{margin:14mm}";
+    doc.head.append(style);
+
+    var tbody = el("tbody", {});
+    var signed = 0, came = 0;
+    r.days.forEach(function (d) {
+      d.items.forEach(function (it) {
+        signed += it.signed_up;
+        came += it.checked_in;
+        tbody.append(el("tr", { class: it.cancelled ? "off" : "" },
+          el("td", {}, day(d.date, { weekday: "long", day: "numeric", month: "short" })),
+          el("td", {}, it.at || ""),
+          el("td", {}, (lang === "ar" ? it.title_ar || it.title_en : it.title_en) +
+            (it.cancelled ? " (" + S.rpCancelled + ")" : "")),
+          el("td", {}, lang === "ar" ? it.place_ar || it.place_en : it.place_en),
+          el("td", { class: "n" }, String(it.signed_up)),
+          el("td", { class: "n" }, String(it.checked_in))));
+      });
+    });
+    var long = { day: "numeric", month: "long", year: "numeric" };
+    doc.body.append(
+      el("h1", {}, "WE RUN — " + S.rpTitle),
+      el("p", {}, tr("rpWeek", { from: day(r.from, long), to: day(r.to, long) })),
+      tbody.children.length
+        ? el("table", {},
+            el("thead", {}, el("tr", {},
+              el("th", {}, S.rpDay), el("th", {}, S.rpTime), el("th", {}, S.rpSession), el("th", {}, S.rpPlace),
+              el("th", { class: "n" }, S.rpSignedUp), el("th", { class: "n" }, S.rpCheckedIn))),
+            tbody,
+            el("tfoot", {}, el("tr", {},
+              el("td", { colspan: "4" }, S.rpTotal),
+              el("td", { class: "n" }, String(signed)), el("td", { class: "n" }, String(came)))))
+        : el("p", {}, S.rpNone));
+    w.focus();
+    w.print();
+  })["catch"](function (e) {
+    w.close();
+    err.textContent = e.message;
+    err.style.display = "";
+  }).then(function () { btn.disabled = false; });
 }
 
 /* ---- the shop ----
