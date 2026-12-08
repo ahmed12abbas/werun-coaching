@@ -2334,7 +2334,7 @@ function nextCard(x) {
     : null;
   return el(
     "div",
-    { class: "card next-card" + (gif ? " has-media" : "") + (morning ? " morning" : "") + (flow ? " flow-run" : "") },
+    { class: "card next-card" + (gif ? " has-media" : "") + (morning ? " morning" : "") + (flow ? " flow-run" : "") + (it.theme === "blue" ? " blue" : "") },
     el(
       "div",
       { class: "next-band" },
@@ -2736,7 +2736,7 @@ function homeRow(x) {
   return el(
     "div",
     // Not down for it yet: one button, small, at the end of the row.
-    { class: "hrow" + (it.registered || it.checked_in ? "" : " open") + (isFlow(it, x.date) ? " flow-run" : "") },
+    { class: "hrow" + (it.registered || it.checked_in ? "" : " open") + (isFlow(it, x.date) ? " flow-run" : "") + (it.theme === "blue" ? " blue" : "") },
     el(
       "div",
       { class: "hrow-when" },
