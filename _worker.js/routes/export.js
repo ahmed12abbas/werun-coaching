@@ -8,6 +8,7 @@ import { json, readBody } from "../lib/http.js";
 import { refuseUnlessAdmin } from "../lib/auth.js";
 import { loadWeek, buildDays } from "../lib/weekplan.js";
 import { clubWeekStart, shiftDay, riyadhToday } from "../lib/week.js";
+import { getSetting } from "../lib/settings.js";
 
 const CAP = 5000;
 
@@ -115,16 +116,30 @@ async function weekReport(env, body) {
   const asked = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || "")) && clubWeekStart(body.date);
   const from = asked || shiftDay(clubWeekStart(riyadhToday()), -7);
   const to = shiftDay(from, 6);
-  const [data, came] = await Promise.all([
+  // The chart's eight weeks end with the report's own.
+  const first = shiftDay(from, -7 * (WEEKS - 1));
+  const [data, came, signed, color, logo] = await Promise.all([
     loadWeek(env, from, to, null, true),
+    // One read for the table and the chart: check-ins per session over all eight weeks.
     env.DB.prepare(
-      "SELECT c.session_id, COUNT(*) AS n FROM checkins c JOIN club_sessions s ON s.id = c.session_id" +
+      "SELECT c.session_id, s.date, COUNT(*) AS n FROM checkins c JOIN club_sessions s ON s.id = c.session_id" +
         " WHERE s.date BETWEEN ? AND ? AND c.voided_at IS NULL GROUP BY c.session_id"
     )
-      .bind(from, to)
+      .bind(first, to)
       .all(),
+    env.DB.prepare("SELECT date, COUNT(*) AS n FROM session_signups WHERE date BETWEEN ? AND ? GROUP BY date")
+      .bind(first, to)
+      .all()
+      .catch(() => ({ results: [] })),
+    getSetting(env, "theme_color"),
+    getSetting(env, "logo_url"),
   ]);
   const n = new Map((came.results || []).map((r) => [r.session_id, r.n]));
+  const weeks = [];
+  for (let i = 0; i < WEEKS; i++) weeks.push({ from: shiftDay(first, 7 * i), signed_up: 0, checked_in: 0 });
+  const weekOf = (date) => weeks[Math.floor((Date.parse(date) - Date.parse(first)) / (7 * 86400000))];
+  for (const r of came.results || []) weekOf(r.date).checked_in += r.n;
+  for (const r of signed.results || []) weekOf(r.date).signed_up += r.n;
   const days = buildDays([0, 1, 2, 3, 4, 5, 6].map((i) => shiftDay(from, i)), data).map((d) => ({
     date: d.date,
     items: d.items.map((it) => ({
@@ -138,8 +153,11 @@ async function weekReport(env, body) {
       checked_in: it.kind === "session" ? n.get(it.id) || 0 : 0,
     })).sort((a, b) => String(a.at).localeCompare(String(b.at))),
   }));
-  return json({ from: from, to: to, days: days });
+  // The club's look as an admin set it in Theme; the page falls back to the shipped one.
+  return json({ from: from, to: to, days: days, weeks: weeks, brand: { color: color || "", logo: logo || "" } });
 }
+
+const WEEKS = 8;
 
 const EXPORTS = new Map([["members", membersFile], ["points", pointsFile], ["checkins", checkinsFile]]);
 

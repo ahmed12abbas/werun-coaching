@@ -2226,11 +2226,22 @@ function exportCard() {
     var b = el("button", { class: "btn", onclick: function () { grab(pair[0], b); } }, pair[1] + " (.csv)");
     row.append(el("div", { style: "flex:0 0 auto" }, b));
   });
-  // Any day picks its Sunday-to-Saturday week; blank is last week.
-  var week = el("input", { type: "date", class: "input", "aria-label": "Any day in the week" });
+  // The last twelve club weeks, Sunday first, last week picked: the report
+  // is almost always about the week that has just finished.
+  var week = el("select", { class: "input", "aria-label": "Week", style: "width:auto" });
+  var today = new Date(Date.now() + 3 * 3600000); // Riyadh's date, whatever the laptop's zone
+  var sunday = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - today.getUTCDay()));
+  for (var i = 0; i < 12; i++) {
+    var a = new Date(sunday.getTime() - i * 7 * 86400000), z = new Date(a.getTime() + 6 * 86400000);
+    var short = function (d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
+    var o = el("option", { value: a.toISOString().slice(0, 10) },
+      (i === 0 ? "This week · " : i === 1 ? "Last week · " : "") + short(a) + " – " + short(z));
+    if (i === 1) o.selected = true;
+    week.append(o);
+  }
   var reportRow = el("div", { class: "row", style: "margin-top:12px;align-items:center" },
     el("div", { style: "flex:0 0 auto" }, week));
-  [["en", "Weekly report (English)"], ["ar", STRINGS.ar.rpTitle + " (عربي)"]].forEach(function (pair) {
+  [["en", "English PDF"], ["ar", "PDF عربي"]].forEach(function (pair) {
     var b = el("button", { class: "btn", onclick: function () { weeklyReport(pair[0], week.value, b, err); } }, pair[1]);
     reportRow.append(el("div", { style: "flex:0 0 auto" }, b));
   });
@@ -2239,7 +2250,7 @@ function exportCard() {
     "Opens in Excel, Numbers or Sheets. Names and emails are in here, so treat the files as you would the club's phone list."),
     row,
     el("p", { class: "muted small", style: "margin:16px 0 0" },
-      "Weekly report: every session in a week with how many signed up and how many checked in. Pick any day of the week (blank is last week), then choose Save as PDF in the print box."),
+      "Weekly report: each session's signups and check-ins, and the last 8 weeks as a chart. Choose Save as PDF in the print box."),
     reportRow, err);
   return card;
 }
@@ -2247,7 +2258,8 @@ function exportCard() {
 /* The weekly report in its own window, laid out for paper, then the browser's
    print box — which is what makes the PDF. The window is opened before the
    fetch because a pop-up opened after one is blocked. Strings come straight
-   from the chosen language's table: /admin itself stays English. */
+   from the chosen language's table: /admin itself stays English. The club's
+   colour and logo come with the data, from the Theme card. */
 function weeklyReport(lang, date, btn, err) {
   err.style.display = "none";
   var w = window.open("", "_blank");
@@ -2258,6 +2270,7 @@ function weeklyReport(lang, date, btn, err) {
   }
   btn.disabled = true;
   var S = STRINGS[lang];
+  var rtl = S.dir === "rtl";
   function tr(key, vars) {
     return S[key].replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; });
   }
@@ -2266,17 +2279,31 @@ function weeklyReport(lang, date, btn, err) {
 
   api("/api/admin/export", { what: "report", date: date }).then(function (r) {
     var doc = w.document;
+    var c = r.brand.color || "#8851F4";
     doc.documentElement.setAttribute("lang", lang);
     doc.documentElement.setAttribute("dir", S.dir);
     doc.title = "WE RUN — " + S.rpTitle + " " + r.from;
+    // The site's own Teko and Cairo; absolute, because the window is about:blank.
+    var fonts = el("link", { rel: "stylesheet", href: location.origin + "/assets/fonts.css" });
+    var fontsIn = new Promise(function (ok) { fonts.onload = fonts.onerror = ok; });
     var style = doc.createElement("style");
     style.textContent =
-      "body{font:14px/1.4 system-ui,'Segoe UI',Tahoma,sans-serif;margin:24px;color:#111}" +
-      "h1{margin:0;font-size:22px}p{margin:4px 0 16px;color:#555}" +
-      "table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:start}" +
-      "th{background:#f3f3f3}.n{text-align:center;width:80px}.off{color:#999;text-decoration:line-through}" +
-      "tfoot td{font-weight:700;border-top:2px solid #111}@page{margin:14mm}";
-    doc.head.append(style);
+      ":root{--brand:" + c + ";--soft:color-mix(in srgb," + c + " 12%,#fff);--display:" +
+      (rtl ? "'Cairo'" : "'Teko'") + ",sans-serif;--body:" + (rtl ? "'Cairo'," : "") + "system-ui,'Segoe UI',sans-serif}" +
+      "*{-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
+      "body{font:13px/1.45 var(--body);margin:24px;color:#14121c}" +
+      "header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px}" +
+      "h1{margin:0;font:600 " + (rtl ? "24px" : "34px") + "/1.05 var(--display);text-transform:uppercase;color:var(--brand)}" +
+      "h2{margin:22px 0 6px;font:600 " + (rtl ? "17px" : "22px") + "/1.1 var(--display);text-transform:uppercase}" +
+      "header p{margin:4px 0 0;color:#6a6580}header img{height:64px}" +
+      "table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid #e6e3ef;text-align:start}" +
+      "th{background:var(--soft);font-weight:700}.n{text-align:center;width:80px}.off{color:#999;text-decoration:line-through}" +
+      "tfoot td{font-weight:700;border-top:2px solid var(--brand);border-bottom:0}" +
+      ".key{display:flex;gap:16px;color:#6a6580;margin-bottom:4px}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;background:var(--brand)}" +
+      ".key .soft i{opacity:.35}svg{width:100%;height:auto;display:block}" +
+      "footer{position:fixed;bottom:0;inset-inline-start:24px;color:#6a6580;font-size:10px;max-width:75%}" +
+      "@page{margin:14mm 0}@media print{body{margin:0 24px 40px}}";
+    doc.head.append(fonts, style);
 
     var tbody = el("tbody", {});
     var signed = 0, came = 0;
@@ -2294,10 +2321,14 @@ function weeklyReport(lang, date, btn, err) {
           el("td", { class: "n" }, String(it.checked_in))));
       });
     });
+    var logo = el("img", { src: r.brand.logo ? location.origin + r.brand.logo : location.origin + "/assets/logo.png", alt: "WE RUN" });
     var long = { day: "numeric", month: "long", year: "numeric" };
     doc.body.append(
-      el("h1", {}, "WE RUN — " + S.rpTitle),
-      el("p", {}, tr("rpWeek", { from: day(r.from, long), to: day(r.to, long) })),
+      el("header", {},
+        el("div", {},
+          el("h1", {}, S.rpTitle),
+          el("p", {}, tr("rpWeek", { from: day(r.from, long), to: day(r.to, long) }))),
+        logo),
       tbody.children.length
         ? el("table", {},
             el("thead", {}, el("tr", {},
@@ -2307,14 +2338,56 @@ function weeklyReport(lang, date, btn, err) {
             el("tfoot", {}, el("tr", {},
               el("td", { colspan: "4" }, S.rpTotal),
               el("td", { class: "n" }, String(signed)), el("td", { class: "n" }, String(came)))))
-        : el("p", {}, S.rpNone));
-    w.focus();
-    w.print();
+        : el("p", {}, S.rpNone),
+      el("h2", {}, S.rpTrend),
+      el("div", { class: "key" },
+        el("span", { class: "soft" }, el("i", {}), S.rpSignedUp),
+        el("span", {}, el("i", {}), S.rpCheckedIn)),
+      trendChart(doc, r.weeks, rtl, function (iso) { return day(iso, { day: "numeric", month: "short" }); }),
+      el("footer", {}, tr("rpSource", { date: new Date().toLocaleDateString(locale, long) })));
+
+    // Print once the fonts and the logo are in, or the PDF catches the fallbacks.
+    return Promise.all([fontsIn, logo.decode()["catch"](function () {})]).then(function () {
+      return doc.fonts.ready;
+    }).then(function () {
+      w.focus();
+      w.print();
+    });
   })["catch"](function (e) {
     w.close();
     err.textContent = e.message;
     err.style.display = "";
   }).then(function () { btn.disabled = false; });
+}
+
+/* Eight weeks as paired bars, signed up (pale) beside checked in, the number
+   over each bar and the week's Sunday under it. Plain SVG, no chart library.
+   Right to left in Arabic, so the newest week sits where the reader starts. */
+function trendChart(doc, weeks, rtl, label) {
+  var NS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) {
+    var n = doc.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  var W = 700, H = 200, top = 18, base = 170, slot = W / weeks.length, bw = slot * 0.3;
+  var max = Math.max.apply(null, weeks.map(function (k) { return Math.max(k.signed_up, k.checked_in); }).concat([1]));
+  var svg = s("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+  svg.append(s("line", { x1: 0, x2: W, y1: base, y2: base, stroke: "#e6e3ef" }));
+  weeks.forEach(function (k, i) {
+    var mid = (rtl ? weeks.length - 1 - i : i) * slot + slot / 2;
+    var last = i === weeks.length - 1;
+    [[k.signed_up, ".35", -1], [k.checked_in, "1", 0]].forEach(function (b) {
+      var h = (b[0] / max) * (base - top);
+      var x = mid + (rtl ? -b[2] - 1 : b[2]) * bw;
+      svg.append(s("rect", { x: x, y: base - h, width: bw - 2, height: h, rx: 2, fill: "var(--brand)", "fill-opacity": b[1] }));
+      svg.append(s("text", { x: x + bw / 2 - 1, y: base - h - 4, "text-anchor": "middle", "font-size": 11, fill: "#14121c" }, String(b[0])));
+    });
+    svg.append(s("text", { x: mid, y: base + 18, "text-anchor": "middle", "font-size": 11,
+      "font-weight": last ? 700 : 400, fill: last ? "var(--brand)" : "#6a6580" }, label(k.from)));
+  });
+  return svg;
 }
 
 /* ---- the shop ----

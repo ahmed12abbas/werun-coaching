@@ -717,6 +717,9 @@ const STRINGS = {
     rpCancelled: "Called off",
     rpTotal: "Total",
     rpNone: "No sessions this week.",
+    rpTrend: "The last 8 weeks",
+    rpWeekOf: "Week of {date}",
+    rpSource: "Source: the WE RUN Coaching app (weruncoaching.pages.dev): signups from the app and QR check-ins at the session. Printed {date}.",
   },
 
   ar: {
@@ -1410,6 +1413,9 @@ const STRINGS = {
     rpCancelled: "ملغاة",
     rpTotal: "المجموع",
     rpNone: "لا توجد حصص هذا الأسبوع.",
+    rpTrend: "آخر ٨ أسابيع",
+    rpWeekOf: "أسبوع {date}",
+    rpSource: "المصدر: تطبيق WE RUN Coaching ‏(weruncoaching.pages.dev): التسجيل من التطبيق وتسجيل الحضور برمز QR في الحصة. طُبع في {date}.",
   },
 };
 
