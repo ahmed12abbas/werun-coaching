@@ -13,7 +13,9 @@
  * evening and Tuesday morning — and Wednesday's easy run both ends of the day.
  * Monday morning, Tuesday evening and Sunday are left to the standing week.
  *
- * Both blocks end on Saturday 12 December, the Sharqiyah half marathon and 5K.
+ * Both blocks race on Saturday 12 December, the Sharqiyah half marathon and
+ * 5K, then go on into month three (HM_FM_month3 DEC.docx) beside the 5/10k's
+ * month two (10k_month2 DEC.docx) from Monday 14 December.
  *
  * Safe to re-run: publishing a slot and date that already has a session
  * rewrites that session rather than adding one. Days already gone are left
@@ -61,6 +63,13 @@ const race = (m) => [dist(m, "race")];
 const HM_M = 21097;
 const hills = () =>
   speed(rep(6, dist(100, "hill @best"), lap("recovery", "jog down")), rep(6, dist(200, "hill @best"), lap("recovery", "jog down")));
+const hills3 = (n) =>
+  rep(n, ...[0.25, 0.5, 0.75].flatMap((m) => [time(m, "hill @best"), lap("recovery", "jog down")]));
+const ladderDown = (a, b, c, d) =>
+  rep(4, dist(1000, a), rec(120), dist(800, b), rec(120), dist(400, c), rec(90), dist(200, d), rec(90));
+const cutback = (p) => [rep(2, dist(800, p), rec(120)), rep(4, dist(400, p), rec(90)), rep(6, dist(200, p), rec(60))];
+const progressive = (a, b, c) =>
+  rep(2, dist(1500, a), dist(1000, b), dist(500, c), dist(100, "@best"), rec(120, "between sets"));
 const ladder = () => [time(4, "@HM"), rec(120), time(6, "@HM"), rec(180), time(8, "@HM"), rec(180)];
 
 /* ---- the sheet, week by week: [name, blocks, note?] for HM, FM, then 5/10k.
@@ -190,6 +199,69 @@ const WEEKS = [
     wed: [["Easy run — 45 min", easy(45)], null, ["Easy run — 30 min", easy(30)]],
     thu: [["Easy run — 15 min + strides", easy(15, true)], null, null],
     sat: [["Race day — Sharqiyah HM", race(HM_M)], null, ["Race day — Sharqiyah 5K", race(5000)]],
+  },
+  // Month three (HM_FM_month3 DEC.docx, weeks 9–12) beside the 5/10k's month
+  // two (10k_month2 DEC.docx, its weeks 5–8).
+  {
+    mon: [
+      ["Speed session — 1.6 km ×6 @HM", speed(rep(6, dist(1600, "@HM"), rec(120)))],
+      ["Speed session — 1.6 km ×6 @FM", speed(rep(6, dist(1600, "@FM"), rec(120)))],
+      ["Speed session — 1.6 km ×4 @10K/5K", speed(rep(4, dist(1600, "@10K/5K"), rec(120)))],
+    ],
+    wed: [["Easy run — 10 km", easyKm(10)], null, ["Easy run — 60 min", easy(60)]],
+    thu: [["Speed session — Hills 15-30-45s ×12", speed(hills3(12))], null, ["Speed session — Hills 15-30-45s ×8", speed(hills3(8))]],
+    sat: [
+      ["Long run — 18 km, 4 km ×3 @HM", longKm([3, "easy"], [4, "@HM"], [0.5, "easy"], [4, "@HM"], [0.5, "easy"], [4, "@HM"], [2, "easy"])],
+      ["Long run — 24 km, 4 km ×4 @FM", longKm([3, "easy"], [4, "@FM"], [1, "easy"], [4, "@FM"], [1, "easy"], [4, "@FM"], [1, "easy"], [4, "@FM"], [2, "easy"])],
+      ["Long run — 10 km", longKm([10, "easy"])],
+    ],
+  },
+  {
+    mon: [
+      ["Speed session — 1k-800-400-200 ×4 @HM", speed(ladderDown("@HM", "@HM", "@HM", "@HM"))],
+      ["Speed session — 1k-800-400-200 ×4 @FM", speed(ladderDown("@FM", "@FM", "@FM", "@FM"))],
+      ["Speed session — 1k-800 @10K, 400-200 @5K ×4", speed(ladderDown("@10K", "@10K", "@5K", "@5K"))],
+    ],
+    wed: [["Easy run — 12 km + strides", easyKm(12, true)], null, ["Easy run — 60 min + strides", easy(60, true)]],
+    thu: [["Speed session — Tempo 25 min @10K", speed(time(25, "tempo @10K"))], null, null],
+    sat: [
+      ["Long run — 19 km, 5 km ×2 @HM + 2 km @10K", longKm([3, "easy"], [5, "@HM"], [1, "easy"], [5, "@HM"], [1, "easy"], [2, "@10K"], [2, "easy"])],
+      ["Long run — 27 km, 5 km ×3 @FM + 3 km @HM", longKm([3, "easy"], [5, "@FM"], [1, "easy"], [5, "@FM"], [1, "easy"], [5, "@FM"], [1, "easy"], [3, "@HM"], [3, "easy"])],
+      ["Long run — 12 km, 3 km ×2 @5K/10K", longKm([3, "easy"], [3, "@5K/10K"], [1, "easy"], [3, "@5K/10K"], [2, "easy"])],
+    ],
+  },
+  {
+    mon: [
+      ["Speed session — 2 km ×3 @HM + 400m ×6 @10K", speed(rep(3, dist(2000, "@HM"), rec(150)), rep(6, dist(400, "@10K"), rec(90)))],
+      ["Speed session — 2 km ×3 @FM + 400m ×6 @10K", speed(rep(3, dist(2000, "@FM"), rec(150)), rep(6, dist(400, "@10K"), rec(90)))],
+      ["Speed session — 2 km ×3 @10K/5K + 400m ×6 @5K", speed(rep(3, dist(2000, "@10K/5K"), rec(150)), rep(6, dist(400, "@5K"), rec(90)))],
+    ],
+    wed: [["Easy run — 14 km + strides", easyKm(14, true)], null, ["Easy run — 60 min + strides", easy(60, true)]],
+    thu: [
+      ["Speed session — Progressive fartlek 4-3-2 min ×5", speed(rep(5, time(4, "@HM"), time(3, "@10K"), rec(120, "easy")))],
+      null,
+      ["Speed session — Progressive fartlek 4-3-2 min ×5", speed(rep(5, time(4, "@10K"), time(3, "@5K"), rec(120, "easy")))],
+    ],
+    sat: [
+      ["Long run — 15 km, 10 km @HM", longKm([2.5, "easy"], [10, "@HM"], [2.5, "easy"])],
+      ["Long run — 30 km, 10 km ×2 @FM", longKm([5, "easy"], [10, "@FM"], [2.5, "easy"], [10, "@FM"], [2.5, "easy"])],
+      ["Long run — 13 km, 5 km @5K/10K", longKm([5, "easy"], [5, "@5K/10K"], [3, "easy"])],
+    ],
+  },
+  {
+    // The recovery week.
+    mon: [
+      ["Speed session — 800m ×2, 400m ×4, 200m ×6 @HM", speed(...cutback("@HM"))],
+      ["Speed session — 800m ×2, 400m ×4, 200m ×6 @FM", speed(...cutback("@FM"))],
+      ["Speed session — 800m ×2, 400m ×4, 200m ×6 @10K/5K", speed(...cutback("@10K/5K"))],
+    ],
+    wed: [["Easy run — 8 km + strides", easyKm(8, true)], null, ["Easy run — 5 km + strides", easyKm(5, true)]],
+    thu: [
+      ["Speed session — Progressive 1.5k-1k-500-100 ×2", speed(progressive("@HM", "@10K", "@5K"))],
+      null,
+      ["Speed session — Progressive 1.5k-1k-500-100 ×2", speed(progressive("@10K", "@5K", "@mile"))],
+    ],
+    sat: [["Long run — 12 km easy", longKm([12, "easy"])], ["Long run — 15 km easy", longKm([15, "easy"])], ["Long run — 7 km easy", longKm([7, "easy"])]],
   },
 ];
 
