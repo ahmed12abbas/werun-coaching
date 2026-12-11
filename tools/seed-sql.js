@@ -44,7 +44,7 @@ const WEEK = [
   { d: 1, at: "20:00", en: "Speed session",                        ar: "تمرين سرعات",                           pen: "Misk City Track",        par: "مضمار مدينة مسك" },
   { d: 2, at: "06:00", en: "Speed session",                         ar: "تمرين سرعات",                           pen: "Wadi Mahdia Road",       par: "خط التفتيش - بعد الدوار" },
   { d: 2, at: "19:30", en: "Strength session",                      ar: "تقويات عدائين",                         pen: "Alfaisal University",    par: "جامعة الفيصل" },
-  { d: 3, at: "06:00", en: "Trail run — 7 to 9 km",                 ar: "ركضة مجتمعية-تريل — ٧ إلى ٩ كم",        pen: "Wadi Hanifa Road-Trail", par: "وادي حنيفة - تريل" },
+  { d: 3, at: "06:00", en: "Easy Run — 5 km",                       ar: "ركضة خفيفة — ٥ كم",                     pen: "Flow-Granada",           par: "فلو-غرناطة", pts: 30 },
   { d: 3, at: "19:30", en: "Easy run — 50 min + strides",           ar: "ركضة خفيفة — ٥٠ دقيقة + فتحات",          pen: "Alnahda Park",           par: "حديقة النهضة" },
   { d: 4, at: "06:00", en: "Speed session",                         ar: "تمرين سرعات",                           pen: "Wadi Mahdia Road",       par: "خط التفتيش - بعد الدوار" },
   { d: 6, at: "06:00", en: "Long run",                              ar: "ركضة طويلة",                            pen: "Wadi Hanifa Park",       par: "حديقة وادي حنيفة" },
@@ -74,7 +74,7 @@ for (const s of WEEK) {
   const id = idFor("slot", s.d + "@" + keyed(s.d, s.at));
   lines.push(
     "INSERT OR IGNORE INTO schedule (id, weekday, at, title_en, title_ar, place_en, place_ar, map_url, points, active, created_at, updated_at) VALUES (" +
-      [q(id), s.d, q(s.at), q(s.en), q(s.ar), q(s.pen), q(s.par), q(mapFor(s.pen)), 10, 1, q(now), q(now)].join(", ") +
+      [q(id), s.d, q(s.at), q(s.en), q(s.ar), q(s.pen), q(s.par), q(mapFor(s.pen)), s.pts || 10, 1, q(now), q(now)].join(", ") +
       ");"
   );
   // A second run should still correct the wording if the coach changed it

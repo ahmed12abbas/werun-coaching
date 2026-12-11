@@ -31,7 +31,7 @@ const WEEK = [
   { weekday: 1, at: "20:00", title_en: "Speed session",   title_ar: "تمرين سرعات",  place_en: "Misk City Track",        place_ar: "مضمار مدينة مسك" },
   { weekday: 2, at: "06:00", title_en: "Speed session",   title_ar: "تمرين سرعات",  place_en: "Wadi Mahdia Road",       place_ar: "خط التفتيش - بعد الدوار" },
   { weekday: 2, at: "19:30", title_en: "Strength session",title_ar: "تقويات عدائين",place_en: "Alfaisal University",    place_ar: "جامعة الفيصل" },
-  { weekday: 3, at: "06:00", title_en: "Community run",   title_ar: "ركضة مجتمعية", place_en: "Wadi Hanifa Road-Trail", place_ar: "وادي حنيفة - تريل" },
+  { weekday: 3, at: "06:00", title_en: "Easy Run",        title_ar: "ركضة خفيفة",   place_en: "Flow-Granada",           place_ar: "فلو-غرناطة", points: 30 },
   { weekday: 3, at: "19:30", title_en: "Easy run",        title_ar: "ركضة خفيفة",   place_en: "Alnahda Park",           place_ar: "حديقة النهضة" },
   { weekday: 4, at: "06:00", title_en: "Speed session",   title_ar: "تمرين سرعات",  place_en: "Wadi Mahdia Road",       place_ar: "خط التفتيش - بعد الدوار" },
   { weekday: 6, at: "06:00", title_en: "Long run",        title_ar: "ركضة طويلة",   place_en: "Wadi Hanifa Park",       place_ar: "حديقة وادي حنيفة" },
