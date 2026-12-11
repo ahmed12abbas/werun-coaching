@@ -94,7 +94,9 @@ export const weekdayOf = (iso) => new Date(iso + "T00:00:00Z").getUTCDay();
 async function readStandingWeek(env, from, to) {
   try {
     const [a, b, c] = await Promise.all([
-      env.DB.prepare("SELECT * FROM schedule WHERE active = 1 ORDER BY at ASC").all(),
+      // Every slot, the ones switched off too: an off slot still shows on a date
+      // it has a change for (dayPlan), which is how a one-off second session is made.
+      env.DB.prepare("SELECT * FROM schedule ORDER BY at ASC").all(),
       env.DB.prepare("SELECT * FROM schedule_changes WHERE date BETWEEN ? AND ?").bind(from, to).all(),
       env.DB.prepare(
         "SELECT schedule_id, id, date FROM club_sessions" +
@@ -407,6 +409,14 @@ function groupBy(rows, keyOf) {
   return out;
 }
 
+/* A slot is on a day when it is on the schedule, or — switched off — when a
+   change names that day and does not call it off: the Wadi Hanifa long run
+   beside the Shargiyah half marathon on 12 Dec 2026 was made that way, as a
+   second option at the same hour without a second slot every Saturday. */
+function onThisDay(row, change) {
+  return row.active ? true : !!(change && !change.cancelled);
+}
+
 /* One day: its standing slots and its published sessions, in time order. */
 function dayPlan(date, week) {
   const weekday = weekdayOf(date);
@@ -416,7 +426,7 @@ function dayPlan(date, week) {
   const taken = new Set(sessions.map((s) => s.schedule_id).filter(Boolean));
 
   const items = week.data.schedule
-    .filter((row) => row.weekday === weekday && !taken.has(row.id))
+    .filter((row) => row.weekday === weekday && !taken.has(row.id) && onThisDay(row, week.changeFor.get(row.id + "|" + date)))
     .map((row) =>
       standingItem(
         row,

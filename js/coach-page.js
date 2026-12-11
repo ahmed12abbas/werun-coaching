@@ -105,7 +105,8 @@ function weekCard(plan, sess, rota) {
   card.append(body);
 
   var dates = clubWeekDates();
-  var standing = (plan.schedule || []).filter(function (e) { return e.active; });
+  // Off slots too: one shows on a date it has a change for, as in the athletes' week.
+  var standing = plan.schedule || [];
   var changes = plan.changes || [];
   var sessions = sess.sessions || [];
   // id -> name for the ticks: the same roster the session pickers use, so
@@ -163,7 +164,11 @@ function weekCard(plan, sess, rota) {
   var today = isoDate(new Date());
   var specs = []; // every row drawn, for the card at the top and the numbers
   dates.forEach(function (date, weekday) {
-    var mine = standing.filter(function (e) { return e.weekday === weekday; });
+    var mine = standing.filter(function (e) {
+      if (e.weekday !== weekday) return false;
+      var c = e.active ? null : changeFor(e.id, date);
+      return e.active || !!(c && !c.cancelled);
+    });
     // A one-off the coach published straight onto this date, filling no slot.
     var loose = sessions.filter(function (s) { return s.date === date && !s.schedule_id; });
     if (!mine.length && !loose.length) return;
